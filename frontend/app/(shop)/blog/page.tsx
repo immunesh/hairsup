@@ -88,7 +88,7 @@ export default async function BlogPage() {
       <PageHero
         crumbs={[{ label: 'Home', href: '/' }, { label: 'Blog', href: '/blog' }]}
         title="Hair care blog and style guides"
-        lead="Expert tips, styling guides, and inspiration from our certified trichologists and style directors."
+        lead="Expert tips, styling guides, and inspiration from the studio."
       />
 
       {lead && (

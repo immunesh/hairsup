@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { API_URL } from '@/lib/config';
+import { adminFetch } from '@/lib/adminFetch';
 
 export default function DeleteProductButton({
   id,
@@ -17,7 +18,7 @@ export default function DeleteProductButton({
 
     if (!confirmDelete) return;
 
-    const res = await fetch(
+    const res = await adminFetch(
       `${API_URL}/products/${id}`,
       {
         method: "DELETE",

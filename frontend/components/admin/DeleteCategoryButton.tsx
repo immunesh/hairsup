@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Trash2, Loader2 } from "lucide-react";
 import { useUIStore } from "@/lib/store";
 import { API_URL } from "@/lib/config";
+import { adminFetch } from '@/lib/adminFetch';
 
 export default function DeleteCategoryButton({
   id,
@@ -27,7 +28,7 @@ export default function DeleteCategoryButton({
     try {
       setLoading(true);
 
-      const res = await fetch(`${API_URL}/categories/${id}`, {
+      const res = await adminFetch(`${API_URL}/categories/${id}`, {
         method: "DELETE",
       });
 

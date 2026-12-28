@@ -108,7 +108,7 @@ export default function RegisterPage() {
             ))}
           </div>
         </div>
-        <p className="text-white/70 text-xs">© 2025 Glamour Hair Studios Pvt. Ltd.</p>
+        <p className="text-white/70 text-xs">© 2025 Glamour Hair Studios</p>
       </div>
 
       {/* Right panel */}

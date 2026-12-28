@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { API_URL } from "@/lib/config";
+import { adminFetch } from '@/lib/adminFetch';
 
 export default function EditHeroSlideForm({ heroSlide }: { heroSlide: any }) {
   const router = useRouter();
@@ -38,7 +39,7 @@ export default function EditHeroSlideForm({ heroSlide }: { heroSlide: any }) {
         const imageFormData = new FormData();
         imageFormData.append("image", image);
 
-        const uploadRes = await fetch(`${API_URL}/upload/image`, {
+        const uploadRes = await adminFetch(`${API_URL}/upload/image`, {
           method: "POST",
           body: imageFormData,
         });
@@ -52,7 +53,7 @@ export default function EditHeroSlideForm({ heroSlide }: { heroSlide: any }) {
         imageUrl = uploadData.url;
       }
 
-      const res = await fetch(`${API_URL}/hero-slides/${heroSlide.id}`, {
+      const res = await adminFetch(`${API_URL}/hero-slides/${heroSlide.id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

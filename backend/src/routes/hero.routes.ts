@@ -6,8 +6,12 @@ import {
   updateHeroSlide,
   deleteHeroSlide,
 } from "../controllers/hero.controller";
+import { authenticate, authorize } from "../middleware/auth.middleware";
 
 const router = Router();
+
+// Anyone can read; only an admin can change anything.
+const adminOnly = [authenticate, authorize("ADMIN")];
 
 // GET ALL HERO SLIDES
 router.get("/", getHeroSlides);
@@ -16,12 +20,12 @@ router.get("/", getHeroSlides);
 router.get("/:id", getHeroSlideById);
 
 // CREATE HERO SLIDE
-router.post("/", createHeroSlide);
+router.post("/", adminOnly, createHeroSlide);
 
 // UPDATE HERO SLIDE
-router.put("/:id", updateHeroSlide);
+router.put("/:id", adminOnly, updateHeroSlide);
 
 // DELETE HERO SLIDE
-router.delete("/:id", deleteHeroSlide);
+router.delete("/:id", adminOnly, deleteHeroSlide);
 
 export default router;

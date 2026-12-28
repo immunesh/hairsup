@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Scale, ShieldAlert, FileText, HelpCircle, Eye, ArrowUpRight, Phone, Mail } from 'lucide-react';
+import { STUDIO } from '@/lib/studio';
 
 export const metadata: Metadata = {
   title: 'Terms of Service | Glamour Hair Studios',
@@ -83,7 +84,7 @@ export default function TermsPage() {
               </h2>
               <div className="text-gray-600 space-y-3 leading-relaxed max-w-[35em]">
                 <p>
-                  Welcome to Glamour Hair Studios (referred to as &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;). These Terms of Service constitute a legally binding agreement made between you, whether personally or on behalf of an entity (&quot;you&quot; or &quot;user&quot;), and Glamour Hair Studios Pvt. Ltd., concerning your access to and use of our website (<Link href="/" className="text-brand-600 hover:underline font-medium">hairsup.com</Link>) as well as any other media form, media channel, mobile website, or mobile application related or connected thereto (collectively, the &quot;Platform&quot;).
+                  Welcome to Glamour Hair Studios (referred to as &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;). These Terms of Service constitute a legally binding agreement made between you, whether personally or on behalf of an entity (&quot;you&quot; or &quot;user&quot;), and Glamour Hair Studios, concerning your access to and use of this website as well as any other media form, media channel, mobile website, or mobile application related or connected thereto (collectively, the &quot;Platform&quot;).
                 </p>
                 <p>
                   By accessing or using the Platform, you acknowledge that you have read, understood, and agree to be bound by all of these Terms of Service. If you do not agree with all of these terms, you are expressly prohibited from using the Platform and must discontinue use immediately.
@@ -221,7 +222,7 @@ export default function TermsPage() {
               </h2>
               <div className="text-gray-600 space-y-3 leading-relaxed max-w-[35em]">
                 <p>
-                  These Terms of Service and your use of the Platform are governed by and construed in accordance with the laws of India. Any legal action or proceeding arising out of or related to these terms shall be subject to the exclusive jurisdiction of the courts located in Mumbai, Maharashtra, India.
+                  These Terms of Service and your use of the Platform are governed by and construed in accordance with the laws of India. Any legal action or proceeding arising out of or related to these terms shall be subject to the exclusive jurisdiction of the courts located in Surat, Gujarat, India.
                 </p>
               </div>
             </section>
@@ -233,10 +234,10 @@ export default function TermsPage() {
                 <p className="text-sm text-gray-600">Our customer support team is happy to help you understand our terms.</p>
               </div>
               <div className="flex flex-wrap gap-3 flex-shrink-0">
-                <a href="tel:+919876543210" className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold px-4 py-2.5 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-sm text-gray-700">
+                <a href={STUDIO.phone.href} className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold px-4 py-2.5 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors shadow-sm text-gray-700">
                   <Phone className="w-3.5 h-3.5 text-gray-500" /> Call us
                 </a>
-                <a href="mailto:support@hairsup.com" className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold px-4 py-2.5 bg-brand-600 text-white rounded-xl hover:bg-brand-700 transition-colors shadow-sm">
+                <a href={`mailto:${STUDIO.email}`} className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold px-4 py-2.5 bg-brand-600 text-white rounded-xl hover:bg-brand-700 transition-colors shadow-sm">
                   <Mail className="w-3.5 h-3.5" /> Email legal
                 </a>
               </div>

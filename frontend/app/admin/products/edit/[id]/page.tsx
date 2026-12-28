@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { API_URL } from "@/lib/config";
+import { adminFetch } from '@/lib/adminFetch';
 
 // Head angles a try-on asset can be shot at, in degrees clockwise from front-on.
 // The try-on renderer cross-fades between the two angles nearest the viewer's
@@ -230,7 +231,7 @@ export default function EditProductPage() {
 
         fd.append("image", mainImage);
 
-        const uploadRes = await fetch(`${API_URL}/upload/image`, {
+        const uploadRes = await adminFetch(`${API_URL}/upload/image`, {
           method: "POST",
           body: fd,
         });
@@ -264,7 +265,7 @@ export default function EditProductPage() {
 
         fd.append("image", image);
 
-        const uploadRes = await fetch(`${API_URL}/upload/image`, {
+        const uploadRes = await adminFetch(`${API_URL}/upload/image`, {
           method: "POST",
           body: fd,
         });
@@ -285,7 +286,7 @@ export default function EditProductPage() {
           });
         }
       }
-      const res = await fetch(`${API_URL}/products/${params.id}`, {
+      const res = await adminFetch(`${API_URL}/products/${params.id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

@@ -169,7 +169,7 @@ export default function HairBondingPage() {
 
       <ServiceClose
         heading="Looking for a hair bonding solution?"
-        body="Speak with our certified hair experts to understand the available hair bonding options and find a solution based on your hair condition, appearance goals, and lifestyle."
+        body="Speak with us to understand the available hair bonding options and find a solution based on your hair condition, appearance goals, and lifestyle."
         related={RELATED_SERVICES}
         relatedHeading="Explore related services"
         consultHref="/contact?service=hair-bonding"

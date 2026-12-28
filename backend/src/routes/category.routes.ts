@@ -6,8 +6,12 @@ import {
   updateCategory,
   deleteCategory,
 } from "../controllers/category.controller";
+import { authenticate, authorize } from "../middleware/auth.middleware";
 
 const router = Router();
+
+// Anyone can read; only an admin can change anything.
+const adminOnly = [authenticate, authorize("ADMIN")];
 
 // GET ALL CATEGORIES
 router.get("/", getCategories);
@@ -16,12 +20,12 @@ router.get("/", getCategories);
 router.get("/:id", getCategoryById);
 
 // CREATE CATEGORY
-router.post("/", createCategory);
+router.post("/", adminOnly, createCategory);
 
 // UPDATE CATEGORY
-router.put("/:id", updateCategory);
+router.put("/:id", adminOnly, updateCategory);
 
 // DELETE CATEGORY
-router.delete("/:id", deleteCategory);
+router.delete("/:id", adminOnly, deleteCategory);
 
 export default router;
