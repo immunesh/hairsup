@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldCheck, Eye, EyeOff, FileText, HelpCircle, Lock, Server, Trash2, ArrowUpRight, Phone, Mail } from 'lucide-react';
+import { STUDIO } from '@/lib/studio';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | Glamour Hair Studios',
@@ -257,12 +258,12 @@ export default function PrivacyPage() {
                 </p>
                 <div className="mt-4 p-5 rounded-2xl bg-gray-50 border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <p className="font-semibold text-gray-900">Glamour Hair Studios Pvt. Ltd.</p>
+                    <p className="font-semibold text-gray-900">Glamour Hair Studios</p>
                     <p className="text-sm">Attn: Privacy Office & Data Protection Officer</p>
-                    <p className="text-sm">Bandra Kurla Complex, Bandra East, Mumbai - 400051</p>
+                    <p className="text-sm">{STUDIO.locations[0].lines.join(', ')}</p>
                   </div>
                   <div className="flex flex-wrap gap-3 flex-shrink-0">
-                    <a href="mailto:privacy@hairsup.com" className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold px-4 py-2.5 bg-brand-600 text-white rounded-xl hover:bg-brand-700 transition-colors shadow-sm">
+                    <a href={`mailto:${STUDIO.email}`} className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold px-4 py-2.5 bg-brand-600 text-white rounded-xl hover:bg-brand-700 transition-colors shadow-sm">
                       <Mail className="w-3.5 h-3.5" /> Email DPO
                     </a>
                   </div>
