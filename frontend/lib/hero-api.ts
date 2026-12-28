@@ -1,5 +1,6 @@
 import { api } from "./api";
 import { API_URL } from './config';
+import { adminFetch } from './adminFetch';
 
 export async function getHeroSlides(activeOnly = false) {
   const res = await api.get("/hero-slides", {
@@ -9,7 +10,7 @@ export async function getHeroSlides(activeOnly = false) {
 }
 
 export async function deleteHeroSlide(id: string) {
-  const res = await fetch(
+  const res = await adminFetch(
     `${API_URL}/hero-slides/${id}`,
     {
       method: "DELETE",
