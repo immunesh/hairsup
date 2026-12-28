@@ -56,7 +56,7 @@ export default function ForgotPasswordPage() {
             Forgot your password? No worries, we&apos;ve got you covered. Enter your registered email to receive a recovery link.
           </p>
         </div>
-        <p className="text-white/70 text-xs">© 2025 Glamour Hair Studios Pvt. Ltd.</p>
+        <p className="text-white/70 text-xs">© 2025 Glamour Hair Studios</p>
       </div>
 
       {/* Right panel */}
