@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Phone, Mail, MapPin, Clock, MessageCircle, Send, Loader2, CheckCircle } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, MessageCircle, CheckCircle } from 'lucide-react';
 import { PageHero, headingClass } from '@/components/shop/Service';
+import { STUDIO, whatsappUrl } from '@/lib/studio';
 
 const CONTACT_TOPICS = [
   'Order Enquiry', 'Returns & Refunds', 'Product Information', 'Virtual Try-On Help',
@@ -13,7 +14,6 @@ const label = 'block text-[0.9375rem] font-medium text-ink mb-1.5';
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: '', email: '', phone: '', topic: '', message: '' });
-  const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
   // The service pages link here as /contact?service=hair-bonding: start that visitor on a consultation.
@@ -28,12 +28,20 @@ export default function ContactPage() {
     }));
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // There is no inbox behind this form: it opens WhatsApp with the message
+  // written out, and the visitor sends it from there.
+  const details = [
+    `Name: ${form.name}`,
+    `Email: ${form.email}`,
+    ...(form.phone ? [`Phone: ${form.phone}`] : []),
+    `Topic: ${form.topic}`,
+  ];
+  const message = `${details.join('\n')}\n\n${form.message}`;
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSending(true);
-    await new Promise((res) => setTimeout(res, 1800));
+    window.open(whatsappUrl(message), '_blank', 'noopener');
     setSent(true);
-    setSending(false);
   };
 
   return (
@@ -41,7 +49,7 @@ export default function ContactPage() {
       <PageHero
         crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact' }]}
         title="Get in touch"
-        lead="Our certified hair specialists are here to help, seven days a week, 9 AM to 9 PM."
+        lead="Call, message or visit us in Surat or Vapi, Monday to Saturday, 9 AM to 7 PM."
       />
 
       <div className="container-custom section-md grid gap-14 lg:grid-cols-12">
@@ -52,16 +60,16 @@ export default function ContactPage() {
           {sent ? (
             <div role="status" className="mt-8 border-t border-ink pt-8">
               <CheckCircle className="w-10 h-10 text-accent" strokeWidth={1.75} aria-hidden />
-              <h3 className="font-display text-[length:var(--text-2xl)] text-ink mt-4">Message received</h3>
+              <h3 className="font-display text-[length:var(--text-2xl)] text-ink mt-4">Send it on WhatsApp</h3>
               <p className="text-ink-soft leading-[1.7] mt-2 max-w-[48ch]">
-                Thank you for reaching out. Our team will respond to your message within 24 hours.
+                We have opened WhatsApp with your message written out. Press send there and it reaches us. If nothing opened, call or email us instead.
               </p>
               <button
                 type="button"
                 onClick={() => { setSent(false); setForm({ name: '', email: '', phone: '', topic: '', message: '' }); }}
                 className="btn-secondary mt-6"
               >
-                Send another message
+                Write another message
               </button>
             </div>
           ) : (
@@ -141,10 +149,8 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <button type="submit" disabled={sending} aria-busy={sending} className="btn-primary inline-flex items-center gap-2">
-                  {sending
-                    ? <><Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden /> Sending…</>
-                    : <><Send className="w-4 h-4" aria-hidden /> Send message</>}
+                <button type="submit" className="btn-primary inline-flex items-center gap-2">
+                  <MessageCircle className="w-4 h-4" aria-hidden /> Continue on WhatsApp
                 </button>
               </div>
             </form>
@@ -159,8 +165,10 @@ export default function ContactPage() {
               <div>
                 <dt className="font-semibold text-ink">Phone / WhatsApp</dt>
                 <dd className="mt-1 grid gap-1 text-[0.9375rem]">
-                  <a href="tel:+919027396563" className="link-quiet w-fit">+91 90273 96563</a>
-                  <a href="https://wa.me/918976543210" className="link-quiet w-fit">WhatsApp Chat</a>
+                  {[STUDIO.phone, ...STUDIO.otherPhones].map(({ label: number, href }) => (
+                    <a key={href} href={href} className="link-quiet w-fit">{number}</a>
+                  ))}
+                  <a href={whatsappUrl()} className="link-quiet w-fit">WhatsApp {STUDIO.whatsapp.label}</a>
                 </dd>
               </div>
             </div>
@@ -169,48 +177,39 @@ export default function ContactPage() {
               <div>
                 <dt className="font-semibold text-ink">Email</dt>
                 <dd className="mt-1 grid gap-1 text-[0.9375rem]">
-                  <a href="mailto:hello@hairsup.com" className="link-quiet w-fit">hello@hairsup.com</a>
-                  <a href="mailto:help@hairsup.com" className="link-quiet w-fit">help@hairsup.com (Support)</a>
+                  <a href={`mailto:${STUDIO.email}`} className="link-quiet w-fit">{STUDIO.email}</a>
                 </dd>
               </div>
             </div>
-            <div className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 py-5 border-b border-rule">
-              <MapPin className="w-[1.125rem] h-[1.125rem] text-accent mt-0.5" aria-hidden />
-              <div>
-                <dt className="font-semibold text-ink">Head Office</dt>
-                <dd className="mt-1 text-[0.9375rem] text-ink-soft leading-[1.6]">
-                  Glamour Hair Studios Pvt. Ltd.<br />
-                  Bandra Kurla Complex<br />
-                  Mumbai, Maharashtra 400051
-                </dd>
+            {STUDIO.locations.map(({ city, lines }) => (
+              <div key={city} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 py-5 border-b border-rule">
+                <MapPin className="w-[1.125rem] h-[1.125rem] text-accent mt-0.5" aria-hidden />
+                <div>
+                  <dt className="font-semibold text-ink">{city} studio</dt>
+                  <dd className="mt-1 text-[0.9375rem] text-ink-soft leading-[1.6]">
+                    {lines.map((l) => <span key={l} className="block">{l}</span>)}
+                  </dd>
+                </div>
               </div>
-            </div>
+            ))}
             <div className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 py-5 border-b border-rule">
               <Clock className="w-[1.125rem] h-[1.125rem] text-accent mt-0.5" aria-hidden />
               <div>
-                <dt className="font-semibold text-ink">Support Hours</dt>
+                <dt className="font-semibold text-ink">Opening hours</dt>
                 <dd className="mt-1 text-[0.9375rem] text-ink-soft leading-[1.6]">
-                  Monday to Friday: 9:00 AM to 9:00 PM<br />
-                  Saturday and Sunday: 10:00 AM to 7:00 PM
+                  {STUDIO.hours}<br />
+                  {STUDIO.closed}
                 </dd>
               </div>
             </div>
           </dl>
 
-          <div>
-            <h3 className="flex items-center gap-2.5 font-semibold text-ink">
-              <MessageCircle className="w-[1.125rem] h-[1.125rem] text-accent" aria-hidden />
-              Live chat available
-            </h3>
-            <p className="text-[0.9375rem] text-ink-soft mt-2">Connect instantly with a hair specialist.</p>
-          </div>
-
           <div className="bg-paper-2 rounded-card p-6">
-            <h3 className="font-display text-[length:var(--text-xl)] text-ink leading-tight">Book a free consultation</h3>
+            <h3 className="font-display text-[length:var(--text-xl)] text-ink leading-tight">Book a consultation</h3>
             <p className="text-[0.9375rem] text-ink-soft leading-[1.6] mt-2">
-              Get a personalised consultation with our certified hair specialists to find your ideal wig or hair system.
+              Talk to us about your hair or skin, or about finding the right wig or hair system.
             </p>
-            <a href="tel:+919027396563" className="btn-secondary mt-5 w-full justify-center whitespace-nowrap">Call to book</a>
+            <a href={STUDIO.phone.href} className="btn-secondary mt-5 w-full justify-center whitespace-nowrap">Call to book</a>
           </div>
         </aside>
       </div>
