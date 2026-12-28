@@ -7,6 +7,7 @@ import {
   isCloudinaryConfigured,
   uploadImageBuffer,
 } from "../lib/cloudinary";
+import { authenticate } from "../middleware/auth.middleware";
 
 const router = Router();
 
@@ -45,8 +46,11 @@ const upload = multer({
   },
 });
 
+// Signed-in accounts only: admins add product, category and slide images, and
+// customers their profile photo. Checked before the file is read.
 router.post(
   "/image",
+  authenticate,
   upload.single("image"),
   async (req, res) => {
     if (!req.file) {
