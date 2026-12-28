@@ -5,23 +5,25 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Search, ShoppingBag, Heart, User, Menu, X, ChevronDown,
-  Phone, MapPin, LogOut, Package,
+  Phone, MapPin, LogOut, Package, LayoutDashboard,
 } from 'lucide-react';
 import { useAuthStore, useCartStore, useWishlistStore, useUIStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import NotificationBell from '@/components/ui/NotificationBell';
 import Logo from '@/components/brand/Logo';
+import { STUDIO } from '@/lib/studio';
 
 const NAV_LINKS = [
   {
     label: 'Services',
-    href: '/contact',
+    href: '/treatments',
     mega: [
       { label: 'Hair Bonding', href: '/hair-bonding' },
       { label: 'Hair Weaving', href: '/hair-weaving' },
       { label: 'Hair Extensions', href: '/hair-extensions' },
       { label: 'Hair Replacement', href: '/hair-replacement' },
       { label: 'Hair Fixing', href: '/hair-fixing' },
+      { label: 'All Treatments', href: '/treatments' },
     ],
   },
   {
@@ -114,11 +116,11 @@ export default function Navbar() {
       <div className="hidden md:block bg-deep text-deep-ink text-[0.8125rem]">
         <div className="container-custom flex justify-between items-center h-10">
           <div className="flex items-center gap-6">
-            <a href="tel:+919027396563" className="flex items-center gap-2 hover:text-white transition-colors">
-              <Phone className="w-3.5 h-3.5" aria-hidden /> +91 90273 96563
+            <a href={STUDIO.phone.href} className="flex items-center gap-2 hover:text-white transition-colors">
+              <Phone className="w-3.5 h-3.5" aria-hidden /> {STUDIO.phone.label}
             </a>
             <span className="flex items-center gap-2">
-              <MapPin className="w-3.5 h-3.5" aria-hidden /> 2 Stores across Surat
+              <MapPin className="w-3.5 h-3.5" aria-hidden /> Studios in Surat and Vapi
             </span>
           </div>
           <div className="flex items-center gap-6">
@@ -256,6 +258,7 @@ export default function Navbar() {
                         <p className="text-[0.8125rem] text-ink-muted truncate">{user?.email}</p>
                       </div>
                       {[
+                        ...(user?.role === 'ADMIN' ? [{ href: '/admin', icon: LayoutDashboard, label: 'Admin Panel' }] : []),
                         { href: '/profile', icon: User, label: 'My Profile' },
                         { href: '/orders', icon: Package, label: 'My Orders' },
                         { href: '/wishlist', icon: Heart, label: 'Wishlist' },
@@ -415,6 +418,11 @@ export default function Navbar() {
 
               {isAuthenticated && (
                 <div className="mt-6">
+                  {user?.role === 'ADMIN' && (
+                    <Link href="/admin" onClick={closeMobileMenu} className="flex items-center gap-3 py-3 text-ink-soft">
+                      <LayoutDashboard className="w-5 h-5" /> Admin Panel
+                    </Link>
+                  )}
                   <Link href="/orders" onClick={closeMobileMenu} className="flex items-center gap-3 py-3 text-ink-soft">
                     <Package className="w-5 h-5" /> My Orders
                   </Link>

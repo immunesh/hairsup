@@ -6,6 +6,7 @@ import {
   Truck, RotateCcw, ShieldCheck, MessageCircle,
 } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
+import { STUDIO } from '@/lib/studio';
 
 const FOOTER_LINKS = {
   'Hair Collections': [
@@ -28,6 +29,7 @@ const FOOTER_LINKS = {
   ],
   'Company': [
     { label: 'About us', href: '/about' },
+    { label: 'Treatments', href: '/treatments' },
     { label: 'Blog & Tips', href: '/blog' },
     { label: 'Careers', href: '/about#careers' },
     { label: 'Privacy Policy', href: '/privacy' },
@@ -47,7 +49,7 @@ const FEATURES = [
   { Icon: Truck, title: 'Free Shipping', desc: 'On every order' },
   { Icon: RotateCcw, title: 'Easy Returns', desc: '7-day hassle-free returns' },
   { Icon: ShieldCheck, title: 'Secure Payment', desc: '100% encrypted & safe' },
-  { Icon: MessageCircle, title: '24/7 Support', desc: 'Expert help anytime' },
+  { Icon: MessageCircle, title: 'Expert Help', desc: 'Monday to Saturday, 9 AM to 7 PM' },
 ];
 
 // Hairlines between cells: two by two on small screens, one row on large.
@@ -88,7 +90,7 @@ export default function Footer() {
             <div>
               <h2 className="font-display text-2xl text-white">Style notes, now and then</h2>
               <p className="text-[0.9375rem] text-deep-muted mt-1">
-                Get style inspiration and exclusive offers. Join 2 lakh+ subscribers. Unsubscribe anytime.
+                Get style inspiration and exclusive offers. Unsubscribe anytime.
               </p>
             </div>
             <form className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto" onSubmit={(e) => e.preventDefault()}>
@@ -119,23 +121,25 @@ export default function Footer() {
               <Logo tone="light" height={52} />
             </Link>
             <p className="font-display text-2xl leading-snug text-white max-w-[26ch] mb-8">
-              India&apos;s most trusted hair wig brand, for men and women alike.
+              Hair, skin and wigs, for men and women alike.
             </p>
             <ul className="space-y-3 text-[0.9375rem]">
               <li>
-                <a href="tel:+919027396563" className={`inline-flex items-center gap-3 ${linkCls}`}>
-                  <Phone className="w-4 h-4 text-mint" aria-hidden /> +91 90273 96563
+                <a href={STUDIO.phone.href} className={`inline-flex items-center gap-3 ${linkCls}`}>
+                  <Phone className="w-4 h-4 text-mint" aria-hidden /> {STUDIO.phone.label}
                 </a>
               </li>
               <li>
-                <a href="mailto:hello@hairsup.com" className={`inline-flex items-center gap-3 ${linkCls}`}>
-                  <Mail className="w-4 h-4 text-mint" aria-hidden /> hello@hairsup.com
+                <a href={`mailto:${STUDIO.email}`} className={`inline-flex items-center gap-3 ${linkCls}`}>
+                  <Mail className="w-4 h-4 text-mint" aria-hidden /> {STUDIO.email}
                 </a>
               </li>
-              <li className="flex items-start gap-3 text-deep-ink/80">
-                <MapPin className="w-4 h-4 text-mint mt-1 shrink-0" aria-hidden />
-                <span>Glamour Hair Studios HQ, Bandra Kurla Complex, Mumbai 400051</span>
-              </li>
+              {STUDIO.locations.map(({ city, lines }) => (
+                <li key={city} className="flex items-start gap-3 text-deep-ink/80">
+                  <MapPin className="w-4 h-4 text-mint mt-1 shrink-0" aria-hidden />
+                  <span>{lines.join(', ')}</span>
+                </li>
+              ))}
             </ul>
 
             <ul className="flex items-center gap-2 mt-8">
@@ -177,7 +181,7 @@ export default function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-white/10">
         <div className="container-custom py-6 flex flex-col md:flex-row md:items-center justify-between gap-3 text-[0.8125rem] text-deep-muted">
-          <p>© {new Date().getFullYear()} Glamour Hair Studios Pvt. Ltd.</p>
+          <p>© {new Date().getFullYear()} Glamour Hair Studios</p>
           <p>We accept Visa, Mastercard, UPI, Razorpay and EMI.</p>
           <ul className="flex gap-5">
             <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link></li>
