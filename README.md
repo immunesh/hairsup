@@ -27,7 +27,16 @@ npm install
 npm run dev               # http://localhost:3000
 ```
 
-Seeded admin login: `admin@hairsup.com` / `Admin@123`.
+### Making an admin
+
+No admin account is seeded. Sign up on the site (or sign in with Google), then
+run this against your database, with your own email:
+
+```sql
+UPDATE users SET role = 'ADMIN', "isVerified" = true WHERE email = 'you@example.com';
+```
+
+Sign out and in again, and open `/admin`.
 
 ## Database
 
