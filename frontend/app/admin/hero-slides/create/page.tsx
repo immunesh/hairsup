@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { API_URL } from "@/lib/config";
+import { adminFetch } from '@/lib/adminFetch';
 
 export default function CreateHeroSlidePage() {
   const router = useRouter();
@@ -39,7 +40,7 @@ export default function CreateHeroSlidePage() {
       const imageFormData = new FormData();
       imageFormData.append("image", image);
 
-      const uploadRes = await fetch(`${API_URL}/upload/image`, {
+      const uploadRes = await adminFetch(`${API_URL}/upload/image`, {
         method: "POST",
         body: imageFormData,
       });
@@ -53,7 +54,7 @@ export default function CreateHeroSlidePage() {
 
       const imageUrl = uploadData.url;
 
-      const res = await fetch(`${API_URL}/hero-slides`, {
+      const res = await adminFetch(`${API_URL}/hero-slides`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
