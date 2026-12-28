@@ -1,26 +1,9 @@
 import { PrismaClient } from '@prisma/client';
-import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log('Seeding database...');
-
-  const adminPassword = await bcrypt.hash('Admin@123', 12);
-  await prisma.user.upsert({
-    where: { email: 'admin@hairsup.com' },
-    // Login rejects unverified accounts, and no one can click a verification
-    // link for a seeded account, so without this the admin can never sign in.
-    update: { isVerified: true },
-    create: {
-      email: 'admin@hairsup.com',
-      password: adminPassword,
-      firstName: 'Admin',
-      lastName: 'Glamour Hair Studios',
-      role: 'ADMIN',
-      isVerified: true,
-    },
-  });
 
   const menCat = await prisma.category.upsert({
     where: { slug: 'men-wigs' },
