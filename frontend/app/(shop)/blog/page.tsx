@@ -60,12 +60,13 @@ function Byline({ post }: { post: Post }) {
 
 export default async function BlogPage() {
   const fetchedBlogs = await getAllBlogs();
-  // Placeholder posts until the CMS has more; their covers are slots.
+  // Placeholder posts until the CMS has more.
   const fakeBlogs: Post[] = [
     {
       id: 'fake-1',
       slug: 'how-to-maintain-your-human-hair-wig',
       title: '5 Expert Tips to Maintain Your Human Hair Wig',
+      image: 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=1200&q=80',
       excerpt: 'Learn the secrets to keeping your human hair wig looking natural, shiny, and tangle-free for months. Discover our expert maintenance routine.',
       createdAt: new Date().toISOString(),
       author: 'Glamour Hair Studios Expert Team'
@@ -74,6 +75,7 @@ export default async function BlogPage() {
       id: 'fake-2',
       slug: 'understanding-different-lace-types',
       title: 'Swiss Lace vs. HD Lace: Which is Right for You?',
+      image: 'https://images.unsplash.com/photo-1582095133179-bfd08e2fc6b3?w=1200&q=80',
       excerpt: 'Dive deep into the world of lace fronts. We compare the durability, invisibility, and comfort of different lace types to help you choose the best match.',
       createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
       author: 'Glamour Hair Studios Expert Team'

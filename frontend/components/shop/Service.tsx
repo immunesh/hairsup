@@ -263,6 +263,7 @@ export function ResultSlots({
   pairs = 2,
   frames,
   slot,
+  hasPhotos = false,
 }: {
   heading?: string;
   note?: string;
@@ -270,7 +271,10 @@ export function ResultSlots({
   /** Single frames with these captions, in place of before-and-after pairs. */
   frames?: ReadonlyArray<string>;
   slot: string;
+  /** The section stays off the page until there are photographs to put in it. */
+  hasPhotos?: boolean;
 }) {
+  if (!hasPhotos) return null;
   return (
     <section className="section-lg bg-paper">
       <div className="container-custom">
