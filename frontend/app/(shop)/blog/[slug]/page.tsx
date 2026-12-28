@@ -9,7 +9,7 @@ import ShareButton from '@/components/shop/ShareButton';
 const BLOG_CONTENT: Record<string, { title: string; author: string; date: string; readTime: string; tag: string; image: string; content: string }> = {
   'ultimate-guide-choosing-first-wig': {
     title: 'The Ultimate Guide to Choosing Your First Wig',
-    author: 'Dr. Anita Sharma, Chief Trichologist',
+    author: 'Glamour Hair Studios',
     date: 'January 28, 2025',
     readTime: '8 min read',
     tag: 'Beginner Guide',
@@ -46,12 +46,12 @@ const BLOG_CONTENT: Record<string, { title: string; author: string; date: string
       </ul>
 
       <h2>Ready to Take the Next Step?</h2>
-      <p>Browse our collection of 280+ wigs for men and women, filter by your preferences, and use our 360° product viewer to see every angle before you buy. Our expert team is also available for a free virtual or in-store consultation.</p>
+      <p>Browse our collection of wigs for men and women, filter by your preferences, and use our 360° product viewer to see every angle before you buy. Our expert team is also available for a free virtual or in-store consultation.</p>
     `,
   },
   'how-to-maintain-human-hair-wig': {
     title: 'How to Maintain Your Human Hair Wig',
-    author: 'Priya Mehta, Creative Director',
+    author: 'Glamour Hair Studios',
     date: 'January 20, 2025',
     readTime: '6 min read',
     tag: 'Care Tips',
@@ -86,7 +86,7 @@ const BLOG_CONTENT: Record<string, { title: string; author: string; date: string
   },
   'mens-hair-systems-breaking-stigma': {
     title: "Men's Hair Systems: Breaking the Stigma",
-    author: 'Vikram Patel, Co-Founder & CEO',
+    author: 'Glamour Hair Studios',
     date: 'January 15, 2025',
     readTime: '5 min read',
     tag: "Men's Hair",
@@ -109,7 +109,7 @@ const BLOG_CONTENT: Record<string, { title: string; author: string; date: string
       <p>Our customer surveys show that 94% of men report a measurable improvement in confidence within 30 days of starting a hair system. 78% report better professional performance. 86% say their social life improved.</p>
 
       <h3>The Glamour Hair Studios Approach</h3>
-      <p>We don't just sell a hairpiece. We offer a comprehensive consultation where our trichologists analyse your hair loss pattern, natural hair colour, texture, and scalp characteristics to recommend the perfect system and colour match. We then teach you the proper attachment technique and ongoing care routine.</p>
+      <p>We don't just sell a hairpiece. We offer a comprehensive consultation where we look at your hair loss pattern, natural hair colour, texture, and scalp characteristics to recommend the perfect system and colour match. We then teach you the proper attachment technique and ongoing care routine.</p>
       <p>The result is a hair system that moves with you, survives workouts, swimming, and intimacy, and that nobody will detect unless you choose to tell them.</p>
     `,
   },
@@ -222,7 +222,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
             <div>
               <p className="font-semibold text-ink">{post.author}</p>
               <p className="text-[0.9375rem] text-ink-soft mt-1 leading-[1.6] max-w-[56ch]">
-                Expert contributor at Glamour Hair Studios. All articles are reviewed by our certified trichologist team.
+                Hair and skin studio in Surat and Vapi.
               </p>
             </div>
           </div>
@@ -256,7 +256,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
 
           <div>
             <h2 className="font-display text-[length:var(--text-xl)] text-ink leading-tight">Get expert advice</h2>
-            <p className="text-[0.9375rem] text-ink-soft leading-[1.6] mt-2">Not sure which wig is right for you? Book a free consultation with our certified hair specialists.</p>
+            <p className="text-[0.9375rem] text-ink-soft leading-[1.6] mt-2">Not sure which wig is right for you? Book a consultation with us in Surat or Vapi.</p>
             <Link href="/contact" className="btn-secondary mt-5 w-full justify-center whitespace-nowrap">Book Consultation</Link>
           </div>
         </aside>
