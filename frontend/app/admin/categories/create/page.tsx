@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { API_URL } from "@/lib/config";
+import { adminFetch } from '@/lib/adminFetch';
 
 export default function CreateCategoryPage() {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function CreateCategoryPage() {
         const imageFormData = new FormData();
         imageFormData.append("image", image);
 
-        const uploadRes = await fetch(`${API_URL}/upload/image`, {
+        const uploadRes = await adminFetch(`${API_URL}/upload/image`, {
           method: "POST",
           body: imageFormData,
         });
@@ -44,7 +45,7 @@ export default function CreateCategoryPage() {
         imageUrl = uploadData.url;
       }
 
-      const res = await fetch(`${API_URL}/categories`, {
+      const res = await adminFetch(`${API_URL}/categories`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
