@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Star, ChevronLeft, ChevronRight, Pause, Play, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, Plus } from 'lucide-react';
 import ProductCard from '@/components/ui/ProductCard';
 import { DEMO_PRODUCTS, cn } from '@/lib/utils';
 
@@ -11,6 +11,7 @@ import { Category, Product } from '@/types';
 import { productsApi, blogApi } from '@/lib/api';
 import { getCategories } from '@/lib/category-api';
 import { getHeroSlides } from '@/lib/hero-api';
+import { DOCTOR, TREATMENTS } from '@/lib/studio';
 
 const FALLBACK_CATEGORY_IMAGE = '/women.avif';
 
@@ -27,7 +28,7 @@ const DEFAULT_HERO_SLIDES = [
     id: 1,
     headline: 'Transform Your Look',
     subheadline: 'with Premium Human Hair Wigs',
-    description: "India's finest collection of 100% human hair wigs and hair systems. Look naturally stunning every day.",
+    description: "Human hair wigs and hair systems for women and men. Look naturally stunning every day.",
     cta: "Shop Women's Collection",
     ctaLink: '/women',
     ctaSecondary: 'Try On Virtually',
@@ -44,7 +45,7 @@ const DEFAULT_HERO_SLIDES = [
     ctaLink: '/men',
     ctaSecondary: 'Book a Consultation',
     ctaSecondaryLink: '/contact',
-    badge: 'Clinically Endorsed',
+    badge: "Men's Hair Systems",
     image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=1200&q=80',
   },
   {
@@ -61,37 +62,12 @@ const DEFAULT_HERO_SLIDES = [
   },
 ];
 
-// Claims carried over from the previous site. Each needs a source before
-// launch; see the handoff notes.
+// From the studio's own Justdial listings (Meridian Life Care, Surat).
 const STATS = [
-  { value: '10L+', label: 'Happy customers' },
-  { value: '4.8★', label: 'Average rating' },
-  { value: '50+', label: 'Stores pan India' },
-  { value: '280+', label: 'Wig styles' },
-];
-
-const TESTIMONIALS = [
-  {
-    name: 'Priya Sharma',
-    location: 'Mumbai',
-    rating: 5,
-    text: 'I was skeptical at first, but Glamour Hair Studios completely changed my life! The lace front wig looks so natural, nobody can tell! The virtual try-on helped me pick the perfect style.',
-    product: 'Silky Straight Lace Front Wig',
-  },
-  {
-    name: 'Rajesh Kumar',
-    location: 'Delhi',
-    rating: 5,
-    text: "After years of hair loss, I finally found a solution that works. The Swiss lace hairpiece is completely undetectable. My colleagues don't even know! Best investment I've ever made.",
-    product: "Men's Natural System Hairpiece",
-  },
-  {
-    name: 'Ananya Patel',
-    location: 'Bangalore',
-    rating: 5,
-    text: 'The body wave wig is absolutely stunning! High quality, natural looking, and the 360° view on the website helped me see every detail before buying. Delivery was super fast too!',
-    product: 'Goddess Waves Body Wave Wig',
-  },
+  { value: '25', label: 'Years in healthcare' },
+  { value: '2', label: 'Studios, in Surat and Vapi' },
+  { value: '9', label: 'Hair, skin and body treatments' },
+  { value: '4.8★', label: 'Justdial rating, Surat' },
 ];
 
 const HOME_FAQS = [
@@ -105,7 +81,7 @@ const HOME_FAQS = [
   },
   {
     question: 'Can I try a wig before buying it?',
-    answer: 'Yes. Use our virtual try-on to preview selected styles with your camera, or visit one of our stores for an in-person consultation.',
+    answer: 'Yes. Use our virtual try-on to preview selected styles with your camera, or visit our Surat or Vapi studio for an in-person consultation.',
   },
   {
     question: 'How do I choose the right wig size?',
@@ -160,7 +136,6 @@ export default function HomePage() {
   const [canScrollLeftArrivals, setCanScrollLeftArrivals] = useState(false);
   const [canScrollRightArrivals, setCanScrollRightArrivals] = useState(true);
   const [arrivalsProgress, setArrivalsProgress] = useState(0);
-  const [activeStory, setActiveStory] = useState(0);
 
   const categoryScrollRef = useRef<HTMLDivElement>(null);
   const newArrivalsScrollRef = useRef<HTMLDivElement>(null);
@@ -330,7 +305,6 @@ export default function HomePage() {
   }, []);
 
   const [leadPost, ...morePosts] = blogs;
-  const story = TESTIMONIALS[activeStory];
   const postImage = (post: any) => post.featuredImage || post.image || '/placeholder-blog.jpg';
   const postDate = (post: any) =>
     post.createdAt
@@ -531,7 +505,7 @@ export default function HomePage() {
         <div className="container-custom py-16 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-end">
             <h2 id="home-figures" className="lg:col-span-4 font-display text-[length:var(--text-section)] leading-[1.05] text-white max-w-[14ch]">
-              India&apos;s most trusted hair brand
+              Led by Dr. G. S. Rajput
             </h2>
             <dl className="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-y-8">
               {STATS.map(({ value, label }, i) => (
@@ -636,54 +610,24 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── Stories: one voice at a time ───────────────────────────────── */}
-      <section aria-labelledby="home-stories" className="section-lg">
-        <div className="container-custom grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8">
-          <div className="lg:col-span-4">
-            <h2 id="home-stories" className="section-title measure-section">Real stories, real confidence</h2>
-            <div role="tablist" aria-label="Customer stories" className="mt-8 flex lg:flex-col gap-2 overflow-x-auto scrollbar-hide">
-              {TESTIMONIALS.map((t, i) => (
-                <button
-                  key={t.name}
-                  type="button"
-                  role="tab"
-                  id={`story-tab-${i}`}
-                  aria-selected={i === activeStory}
-                  aria-controls="story-panel"
-                  onClick={() => setActiveStory(i)}
-                  className={cn(
-                    'shrink-0 text-left min-h-[44px] px-4 py-2.5 rounded-input border transition-colors duration-200',
-                    i === activeStory
-                      ? 'border-ink bg-surface text-ink'
-                      : 'border-transparent text-ink-soft hover:bg-paper-2 hover:text-ink'
-                  )}
-                >
-                  <span className="font-semibold block">{t.name}</span>
-                  <span className="text-[0.875rem] text-ink-muted">{t.location}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <figure
-            id="story-panel"
-            role="tabpanel"
-            aria-labelledby={`story-tab-${activeStory}`}
-            className="lg:col-span-7 lg:col-start-6 m-0 lg:pt-2"
-          >
-            <div className="flex items-center gap-1 text-ink" aria-label={`${story.rating} out of 5 stars`} role="img">
-              {Array.from({ length: 5 }).map((_, s) => (
-                <Star key={s} className={cn('w-5 h-5', s < story.rating ? 'star-filled' : 'star-empty')} aria-hidden />
-              ))}
-            </div>
-            <blockquote className="font-display text-[length:var(--text-2xl)] lg:text-[2.25rem] leading-[1.25] text-ink mt-6">
-              &ldquo;{story.text}&rdquo;
-            </blockquote>
-            <figcaption className="mt-8 text-[1.0625rem]">
-              <span className="font-semibold text-ink">{story.name}</span>
-              <span className="text-ink-muted">, {story.location}. Wears the {story.product}.</span>
-            </figcaption>
-          </figure>
+      {/* ─── Treatments ─────────────────────────────────────────────────── */}
+      <section aria-labelledby="home-treatments" className="section-lg">
+        <div className="container-custom">
+          <SectionHead id="home-treatments" title="Treatments at the studio" sub={`Non-surgical hair, skin and body care by ${DOCTOR.name}.`}>
+            <Link href="/treatments" className="link-quiet font-semibold">See all treatments</Link>
+          </SectionHead>
+          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 lg:gap-x-6 gap-y-8">
+            {TREATMENTS.slice(0, 4).map((t) => (
+              <li key={t.slug} className="min-w-0">
+                <Link href={`/treatments#${t.slug}`} className="group block rounded-card">
+                  <span className="relative block aspect-[4/3] rounded-card overflow-hidden bg-paper-3">
+                    <Image src={t.image} alt={t.alt} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
+                  </span>
+                  <span className="block font-semibold text-ink mt-3 group-hover:text-accent transition-colors">{t.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -775,7 +719,7 @@ export default function HomePage() {
                     Get exclusive offers and style tips
                   </h3>
                   <p className="text-ink-soft text-[0.9375rem] mt-2">
-                    Join 2 lakh+ subscribers for first access to new arrivals. No spam; unsubscribe anytime.
+                    Be first to see new arrivals. No spam; unsubscribe anytime.
                   </p>
                   <label htmlFor="home-email" className="visually-hidden">Email address</label>
                   <div className="flex flex-col sm:flex-row gap-2 mt-4">
