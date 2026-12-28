@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { MessageCircle, Phone, Mail } from 'lucide-react';
 import { PageHero, FaqItems } from '@/components/shop/Service';
+import { STUDIO, whatsappUrl } from '@/lib/studio';
 
 export const metadata: Metadata = {
   title: 'FAQ | Frequently Asked Questions | Glamour Hair Studios',
@@ -12,11 +12,11 @@ const FAQ_SECTIONS = [
   {
     title: 'Products & Quality',
     faqs: [
-      { q: 'What types of wigs does Glamour Hair Studios sell?', a: "We carry 280+ styles across two main categories: Women's Wigs (lace front, full lace, human hair, synthetic, curly, straight, bob, ombre, and more) and Men's Hair Systems (Swiss lace hairpieces, toupees, crown covers, full cap systems, and sports-active systems)." },
+      { q: 'What types of wigs does Glamour Hair Studios sell?', a: "We carry two main categories: Women's Wigs (lace front, full lace, human hair, synthetic, curly, straight, bob, ombre, and more) and Men's Hair Systems (Swiss lace hairpieces, toupees, crown covers, full cap systems, and sports-active systems)." },
       { q: 'Are your wigs made from real human hair?', a: "Many of our wigs are made from 100% human hair or premium human hair blends. Each product page clearly states the material. Our human hair wigs can be washed, dyed, and heat-styled just like your natural hair." },
       { q: 'What is the difference between a lace front and a full lace wig?', a: "A lace front wig has lace only along the front hairline, creating a natural-looking hairline. A full lace wig has lace across the entire cap, allowing you to part the hair anywhere and style it up completely. Full lace wigs are more versatile but also more expensive." },
       { q: 'How long will my wig last?', a: "Human hair wigs last 12–24 months with proper care. Synthetic wigs typically last 4–6 months. Proper washing, storage on a wig stand, and avoiding excessive heat will significantly extend the lifespan." },
-      { q: 'Are Glamour Hair Studios products safe for sensitive scalps?', a: "Yes. All our products are dermatologically tested and free from harsh chemicals. We offer a range of wigs designed specifically for sensitive scalps, including those undergoing chemotherapy or dealing with alopecia." },
+      { q: 'Are Glamour Hair Studios products safe for sensitive scalps?', a: "If your scalp is sensitive, or you are having medical treatment, talk to us before you order. We can suggest a softer cap and let you feel the materials at our Surat or Vapi studio." },
     ],
   },
   {
@@ -24,7 +24,7 @@ const FAQ_SECTIONS = [
     faqs: [
       { q: 'How do I measure my head for the right cap size?', a: "Use a soft measuring tape. Measure the circumference of your head starting at your natural hairline at the forehead, going around the back of your head, and returning to the start. The average adult head measures 53–58cm. Our wigs include adjustable straps for a secure fit." },
       { q: 'What if the wig doesn\'t fit perfectly?', a: "All our wigs have adjustable velcro straps that allow you to tighten or loosen the cap. If you're still unhappy with the fit within 7 days of delivery (unworn), contact us for an exchange. We also offer custom-sized wigs; contact our team for a consultation." },
-      { q: 'Do you offer custom wigs?', a: "Yes! We offer custom-made wigs tailored to your exact measurements, hair colour, density, and texture. This service is available in-store at all 50+ Glamour Hair Studios experience centres. Contact us to book a custom wig consultation." },
+      { q: 'Do you offer custom wigs?', a: "Yes! We offer custom-made wigs tailored to your exact measurements, hair colour, density, and texture. This service is available at our Surat and Vapi studios. Contact us to book a custom wig consultation." },
     ],
   },
   {
@@ -95,22 +95,22 @@ export default function FAQPage() {
 
             <div>
               <h2 className="font-semibold text-ink text-[1.0625rem]">Still need help?</h2>
-              <p className="text-[0.9375rem] text-ink-soft mt-2">Our hair specialists are available 7 days a week.</p>
+              <p className="text-[0.9375rem] text-ink-soft mt-2">We are open {STUDIO.hours}.</p>
               <ul className="mt-4 grid gap-1">
                 <li>
-                  <a href="tel:+919027396563" className="inline-flex items-center gap-2.5 min-h-[40px] text-[0.9375rem] text-ink font-medium hover:text-accent transition-colors rounded-sm">
-                    <Phone className="w-4 h-4 text-accent" aria-hidden /> +91 90273 96563
+                  <a href={STUDIO.phone.href} className="inline-flex items-center gap-2.5 min-h-[40px] text-[0.9375rem] text-ink font-medium hover:text-accent transition-colors rounded-sm">
+                    <Phone className="w-4 h-4 text-accent" aria-hidden /> {STUDIO.phone.label}
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:help@hairsup.com" className="inline-flex items-center gap-2.5 min-h-[40px] text-[0.9375rem] text-ink font-medium hover:text-accent transition-colors rounded-sm">
-                    <Mail className="w-4 h-4 text-accent" aria-hidden /> help@hairsup.com
+                  <a href={`mailto:${STUDIO.email}`} className="inline-flex items-center gap-2.5 min-h-[40px] text-[0.9375rem] text-ink font-medium hover:text-accent transition-colors rounded-sm">
+                    <Mail className="w-4 h-4 text-accent" aria-hidden /> {STUDIO.email}
                   </a>
                 </li>
                 <li>
-                  <Link href="/contact" className="inline-flex items-center gap-2.5 min-h-[40px] text-[0.9375rem] text-ink font-medium hover:text-accent transition-colors rounded-sm">
-                    <MessageCircle className="w-4 h-4 text-accent" aria-hidden /> Live Chat
-                  </Link>
+                  <a href={whatsappUrl()} className="inline-flex items-center gap-2.5 min-h-[40px] text-[0.9375rem] text-ink font-medium hover:text-accent transition-colors rounded-sm">
+                    <MessageCircle className="w-4 h-4 text-accent" aria-hidden /> WhatsApp
+                  </a>
                 </li>
               </ul>
             </div>
