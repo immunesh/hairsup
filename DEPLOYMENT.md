@@ -57,17 +57,10 @@ Five pages call `useSearchParams()` without a Suspense boundary. Next 14 fails t
 
 Prisma needs both; migrations must not run through the pooler.
 
+Keep both strings only in the host's environment settings and in your own
+`.env` file. Never write them in this repository: it is public.
+
 ---
-DIRECT_URL: postgresql://neondb_owner:npg_aF4xyzfboH1L@ep-spring-sunset-az0uec1h.c-3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
-
-
-DATABASE_URL: postgresql://neondb_owner:npg_aF4xyzfboH1L@ep-spring-sunset-az0uec1h-pooler.c-3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-
-For Dev Branch:
-DATABASE_URL: postgresql://neondb_owner:npg_aF4xyzfboH1L@ep-fancy-heart-az3pbsmn-pooler.c-3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-
-DIRECT_URL: postgresql://neondb_owner:npg_aF4xyzfboH1L@ep-fancy-heart-az3pbsmn.c-3.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require&connect_timeout=15
-
 
 ## Step 3 — Migrate Prisma from SQLite to Postgres
 
@@ -81,7 +74,7 @@ Both schemas are currently SQLite:
 1. Change `provider = "sqlite"` → `"postgresql"` in both; add `directUrl = env("DIRECT_URL")` to the datasource block.
 2. **Delete and regenerate the 14 migrations** in `backend/prisma/migrations/`. SQLite migration SQL is not valid Postgres — they cannot be reused. Regenerate one clean `init` against Neon.
 3. Review column types after regeneration. SQLite is loosely typed and Postgres is not; the `String`-typed enum-ish fields (`User.role`, `Order.status`) are worth confirming.
-4. Seed production: `npx ts-node prisma/seed.ts` against Neon. This creates `admin@hairsup.com` / `Admin@123` — **change this password before going live.**
+4. Seed production: `npx ts-node prisma/seed.ts` against Neon. It creates no admin account; see "Making an admin" in the README.
 
 > **Data note:** the local `backend/prisma/dev.db` was created from scratch during setup and holds only the seeded admin plus 10 products. There is no existing user data to migrate. If you have an older `dev.db` with real data, say so before this step — moving it needs a separate export/import pass.
 
@@ -169,10 +162,8 @@ Separately: `frontend/app/api/categories/route.ts` queries the database **direct
 
 ## Step 8 — Deploy
 
-Cloudinary:
-Cloud Name: slvgkmne
-Api Key: 944621136268862
-API secret: -q7gPjuHLvK4_H_Hd4O6HvVz_Q0
+Take the Cloudinary cloud name, API key and API secret from the Cloudinary
+console and enter them in the backend's environment settings.
 
 1. **Backend first** (it has no dependency on the frontend URL beyond CORS):
    - Root directory `backend/`, build `npm install && npm run build`, start `npm start`
@@ -202,7 +193,7 @@ API secret: -q7gPjuHLvK4_H_Hd4O6HvVz_Q0
 Not deployment blockers, but they become real once the app is internet-facing:
 
 1. **Admin auth is client-side only.** `app/admin/layout.tsx:33` gates on `localStorage` `role === "ADMIN"`, and the admin pages call the API with raw `fetch()`, bypassing the axios interceptor. Anyone can set that key and load the admin shell. The backend does enforce auth so the data stays empty — but the UI should not be reachable, and this is far more exposed on a public URL than on localhost.
-2. **Seeded admin password** `Admin@123` is in the repo. Rotate before launch.
+2. **Seeded admin password** — done: no admin account is seeded any more.
 3. **Rate limiter is in-memory** (`backend/src/app.ts:84`, 200 req/15 min). Fine on a single instance; resets on restart and is per-instance if you ever scale out.
 4. **Dependency advisories:** `next@14.1.0` has a published security advisory and `multer@1.x` is deprecated with known vulnerabilities. Both are worth upgrading before going public.
 5. **Backend dev script skips typechecking** (`--transpile-only`). Consider running `tsc --noEmit` in CI so type errors surface before a deploy does.
