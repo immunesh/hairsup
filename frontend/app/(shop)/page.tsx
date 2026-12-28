@@ -11,7 +11,7 @@ import { Category, Product } from '@/types';
 import { productsApi, blogApi } from '@/lib/api';
 import { getCategories } from '@/lib/category-api';
 import { getHeroSlides } from '@/lib/hero-api';
-import { DOCTOR, TREATMENTS } from '@/lib/studio';
+import { DOCTOR, TREATMENTS, TREATMENTS_IMAGE } from '@/lib/studio';
 
 const FALLBACK_CATEGORY_IMAGE = '/women.avif';
 
@@ -21,9 +21,36 @@ const GENDER_BADGE: Record<string, string> = {
   UNISEX: 'Unisex',
 };
 
-// Shown until the CMS slides load, and whenever it has none. The photographs
-// are stand-ins: the salon's own pictures replace them in the hero admin.
+// Shown until the CMS slides load, and whenever it has none. The first is the
+// studio's own treatment room and the second the banner from its old site; the
+// others are stand-ins until the salon's own pictures replace them in the hero admin.
 const DEFAULT_HERO_SLIDES = [
+  {
+    id: 'studio-room',
+    headline: 'Glamour Hair Studios',
+    subheadline: 'Hair, Skin and Body Care',
+    description: 'Non-surgical treatments by Dr. G. S. Rajput at our studios in Surat and Vapi.',
+    cta: 'See All Treatments',
+    ctaLink: '/treatments',
+    ctaSecondary: 'Contact the Studio',
+    ctaSecondaryLink: '/contact',
+    badge: 'Our treatment room',
+    image: '/clinic-treatment-room.jpg',
+    imagePosition: '72% 50%',
+  },
+  {
+    id: 'studio-skin',
+    headline: 'Enrich Your Skin',
+    subheadline: 'with Our Dermal Treatment',
+    description: 'Skin care at the studio, planned around your skin after a consultation.',
+    cta: 'See Skin Treatments',
+    ctaLink: '/treatments',
+    ctaSecondary: 'Contact the Studio',
+    ctaSecondaryLink: '/contact',
+    badge: 'Skin treatment',
+    image: TREATMENTS_IMAGE,
+    imagePosition: '85% 50%',
+  },
   {
     id: 1,
     headline: 'Transform Your Look',
@@ -373,6 +400,7 @@ export default function HomePage() {
                   priority
                   sizes="(min-width: 1024px) 55vw, 100vw"
                   className="object-cover"
+                  style={{ objectPosition: slide.imagePosition }}
                 />
               )}
             </div>
