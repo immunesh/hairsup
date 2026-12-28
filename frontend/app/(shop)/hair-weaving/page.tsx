@@ -42,6 +42,8 @@ export default function HairWeavingPage() {
         crumbs={BREADCRUMBS}
         title="Hair weaving"
         lead="A safe, non-surgical, and permanent solution to regain a full head of natural-looking hair."
+        image="https://res.cloudinary.com/slvgkmne/image/upload/v1798438143/hairsup/qtsswf3atotocdbclftz.webp"
+        imageAlt="Woman with full, curly hair"
         slot="hair-weaving-hero"
         consultHref="/contact?service=hair-weaving"
       />
