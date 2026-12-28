@@ -37,8 +37,10 @@ export default function LoginPage() {
       setAuth(user, accessToken, refreshToken);
       localStorage.setItem('accessToken', accessToken);
       localStorage.setItem('refreshToken', refreshToken);
+      localStorage.setItem('role', user.role);
+      localStorage.setItem('userId', user.id);
       showToast(`Welcome back, ${user.firstName}!`);
-      router.push('/');
+      router.push(user.role === 'ADMIN' ? '/admin' : '/');
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       showToast(error?.response?.data?.message || 'Invalid credentials', 'error');
@@ -56,8 +58,10 @@ export default function LoginPage() {
       setAuth(user, accessToken, refreshToken);
       localStorage.setItem('accessToken', accessToken);
       localStorage.setItem('refreshToken', refreshToken);
+      localStorage.setItem('role', user.role);
+      localStorage.setItem('userId', user.id);
       showToast(`Welcome back, ${user.firstName}!`);
-      router.push('/');
+      router.push(user.role === 'ADMIN' ? '/admin' : '/');
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       showToast(error?.response?.data?.message || 'Google sign-in failed', 'error');
@@ -89,7 +93,7 @@ export default function LoginPage() {
             ))}
           </div>
         </div>
-        <p className="text-white/70 text-xs">© 2025 Glamour Hair Studios Pvt. Ltd.</p>
+        <p className="text-white/70 text-xs">© 2025 Glamour Hair Studios</p>
       </div>
 
       {/* Right panel */}
