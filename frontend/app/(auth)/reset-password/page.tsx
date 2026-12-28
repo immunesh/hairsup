@@ -154,7 +154,7 @@ export default function ResetPasswordPage() {
             Choose a strong password to secure your Glamour Hair Studios account and protect your orders and personal data.
           </p>
         </div>
-        <p className="text-white/70 text-xs">© 2025 Glamour Hair Studios Pvt. Ltd.</p>
+        <p className="text-white/70 text-xs">© 2025 Glamour Hair Studios</p>
       </div>
 
       {/* Right panel */}
