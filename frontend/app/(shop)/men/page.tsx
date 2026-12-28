@@ -32,7 +32,7 @@ const WHY_HAIRSUP_MEN = [
   { Icon: Microscope, title: 'Swiss lace', desc: 'Ultra-thin lace that disappears on your scalp' },
   { Icon: Droplets, title: 'Sweat and water resistant', desc: 'Live an active life without worry' },
   { Icon: Palette, title: 'Custom colour matching', desc: 'Match your exact natural hair colour' },
-  { Icon: HeartHandshake, title: 'Professional fitting', desc: 'Expert stylists at 50+ stores nationwide' },
+  { Icon: HeartHandshake, title: 'Professional fitting', desc: 'At our Surat and Vapi studios' },
 ];
 
 export default function MenPage() {
