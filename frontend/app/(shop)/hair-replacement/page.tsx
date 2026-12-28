@@ -35,6 +35,8 @@ export default function HairReplacementPage() {
         crumbs={BREADCRUMBS}
         title="Hair replacement"
         lead="Advanced non-surgical hair replacement for an undetectable, natural hairline."
+        image="/faq-barber.jpg"
+        imageAlt="A stylist fitting a hair system on a client"
         slot="hair-replacement-hero"
         consultHref="/contact?service=hair-replacement"
       />
