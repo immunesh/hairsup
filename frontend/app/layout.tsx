@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: '%s | Glamour Hair Studios',
   },
   description:
-    "India's #1 hair wig brand. Shop premium human hair wigs, synthetic wigs, and hair systems for men and women. Virtual try-on available. Free shipping.",
+    "Hair and skin studio in Surat and Vapi. Human hair wigs, synthetic wigs and hair systems for men and women, with virtual try-on and free shipping.",
   keywords: [
     'hair wigs', 'human hair wigs', 'synthetic wigs', "men's hair system",
     "women's wigs", 'lace front wigs', 'Glamour Hair Studios', 'buy wigs online India',
@@ -46,12 +46,12 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     siteName: 'Glamour Hair Studios',
     title: 'Glamour Hair Studios — Premium Hair Wigs for Men & Women',
-    description: "India's #1 hair wig brand — premium human hair wigs & systems with virtual try-on.",
+    description: "Hair and skin studio in Surat and Vapi: wigs, hair systems and treatments, with virtual try-on.",
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Glamour Hair Studios — Premium Hair Wigs',
-    description: "India's #1 hair wig brand.",
+    description: "Hair and skin studio in Surat and Vapi.",
   },
   robots: { index: true, follow: true },
 };
