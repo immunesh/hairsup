@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { API_URL } from './config';
-import { loginUrl } from './session';
+import { loginUrl, refreshSession } from './session';
 
 export const api = axios.create({
   baseURL: API_URL,
@@ -21,6 +21,7 @@ api.interceptors.request.use((config) => {
 const PROTECTED_SHOP_ROUTES = ['/profile', '/orders', '/checkout', '/wishlist'];
 
 function clearSession() {
+  localStorage.removeItem('hairsup-auth');
   localStorage.removeItem('accessToken');
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('role');
@@ -51,18 +52,14 @@ api.interceptors.response.use(
     const original = err.config;
     if (err.response?.status === 401 && !original._retry) {
       original._retry = true;
-      const refreshToken = localStorage.getItem('refreshToken');
-      if (refreshToken) {
-        try {
-          const { data } = await axios.post(`${API_URL}/auth/refresh`, { refreshToken });
-          localStorage.setItem('accessToken', data.data.accessToken);
-          localStorage.setItem('refreshToken', data.data.refreshToken);
-          original.headers.Authorization = `Bearer ${data.data.accessToken}`;
+      if (localStorage.getItem('refreshToken')) {
+        const token = await refreshSession();
+        if (token) {
+          original.headers.Authorization = `Bearer ${token}`;
           return api(original);
-        } catch {
-          clearSession();
-          redirectToLogin();
         }
+        clearSession();
+        redirectToLogin();
       }
     }
     return Promise.reject(err);
