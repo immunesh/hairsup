@@ -50,6 +50,12 @@ const validateShipmentPayload = (body: Record<string, unknown>) => {
 };
 
 export const createOrder = async (req: AuthRequest, res: Response): Promise<void> => {
+  // The shop is a preview until this is switched on, so nothing is sold by
+  // accident, cash on delivery included.
+  if (process.env.ORDERS_OPEN?.trim() !== 'true') {
+    throw new AppError('Online orders are coming soon.', 503);
+  }
+
   const { addressId, paymentMethod, couponCode, notes } = req.body;
 
   const address = await prisma.address.findFirst({

@@ -54,7 +54,7 @@ export default function OrdersPage() {
       <div className="container-custom py-20 text-center">
         <Package className="w-16 h-16 text-gray-300 mx-auto mb-4" />
         <h2 className="text-2xl font-bold mb-3">Sign In to View Orders</h2>
-        <Link href="/login" className="btn-primary">Sign In</Link>
+        <Link href="/login?next=/orders" className="btn-primary">Sign In</Link>
       </div>
     );
   }

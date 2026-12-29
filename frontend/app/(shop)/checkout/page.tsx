@@ -12,6 +12,9 @@ import {
   paymentApi
 } from '@/lib/api';
 import { formatPrice } from '@/lib/utils';
+import { ORDERS_OPEN } from '@/lib/config';
+import { loginUrl } from '@/lib/session';
+import ComingSoonDialog from '@/components/shop/ComingSoonDialog';
 import { Address } from '@/types';
 
 const PAYMENT_METHODS = [
@@ -58,6 +61,7 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState('cod');
   const [couponInput, setCouponInput] = useState('');
   const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [showComingSoon, setShowComingSoon] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [savingAddress, setSavingAddress] = useState(false);
@@ -90,7 +94,7 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (!hydrated) return;
-    if (!isAuthenticated) { router.push('/login'); return; }
+    if (!isAuthenticated) { router.push(loginUrl('/checkout')); return; }
     userApi.getAddresses().then(({ data }) => {
       setAddresses(data.data);
       const list = data.data;
@@ -163,6 +167,7 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = async () => {
     if (!selectedAddress) { showToast('Please select a delivery address', 'error'); return; }
+    if (!ORDERS_OPEN) { setShowComingSoon(true); return; }
     if (!paymentMethod) { showToast('Please select a payment method', 'error'); return; }
     setPlacing(true);
     try {
@@ -368,8 +373,8 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* Section 3: Payment Method (Only visible if address selected) */}
-            {selectedAddress && (
+            {/* Section 3: Payment Method (only once an address is selected and orders are open) */}
+            {ORDERS_OPEN && selectedAddress && (
               <>
                 <hr className="border-gray-100 animate-fade-in" />
                 <div className="animate-fade-in space-y-4">
@@ -453,30 +458,36 @@ export default function CheckoutPage() {
                   <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden /> Placing order…
                 </>
               ) : (
-                <span className="whitespace-nowrap">Place order, {formatPrice(grandTotal)}</span>
+                <span className="whitespace-nowrap">{ORDERS_OPEN ? `Place order, ${formatPrice(grandTotal)}` : 'Continue to payment'}</span>
               )}
             </button>
 
             {!selectedAddress && (
-              <p className="text-xs text-red-500 text-center font-medium">Please select a delivery address to complete your order</p>
+              <p className="text-xs text-red-500 text-center font-medium">Please select a delivery address to continue</p>
             )}
             {selectedAddress && !paymentMethod && (
               <p className="text-xs text-red-500 text-center font-medium">Please select a payment method to complete your order</p>
             )}
 
-            <div className="bg-green-50 border border-green-100 rounded-xl p-3 flex items-center gap-2 text-xs text-green-700 font-medium">
-              <Shield className="w-4 h-4 flex-shrink-0" /> Your payment is 100% secure and encrypted
-            </div>
+            {ORDERS_OPEN && (
+              <>
+                <div className="bg-green-50 border border-green-100 rounded-xl p-3 flex items-center gap-2 text-xs text-green-700 font-medium">
+                  <Shield className="w-4 h-4 flex-shrink-0" /> Your payment is 100% secure and encrypted
+                </div>
 
-            <ul className="text-sm text-ink-muted space-y-1.5 pt-3 border-t border-rule">
-              <li>Free delivery on every order</li>
-              <li>Estimated delivery in 3 to 5 business days</li>
-              <li>7-day hassle-free returns</li>
-            </ul>
+                <ul className="text-sm text-ink-muted space-y-1.5 pt-3 border-t border-rule">
+                  <li>Free delivery on every order</li>
+                  <li>Estimated delivery in 3 to 5 business days</li>
+                  <li>7-day hassle-free returns</li>
+                </ul>
+              </>
+            )}
           </div>
         </div>
 
       </div>
+
+      {showComingSoon && <ComingSoonDialog onClose={() => setShowComingSoon(false)} />}
 
       {/* Add New Address Modal */}
       {showAddressModal && (

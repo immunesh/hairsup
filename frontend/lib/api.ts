@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_URL } from './config';
+import { loginUrl } from './session';
 
 export const api = axios.create({
   baseURL: API_URL,
@@ -34,14 +35,14 @@ function redirectToLogin() {
   const path = window.location.pathname;
 
   if (path.startsWith('/admin')) {
-    if (path !== '/admin/login') window.location.href = '/admin/login';
+    if (path !== '/admin/login') window.location.href = loginUrl();
     return;
   }
 
   const needsAuth = PROTECTED_SHOP_ROUTES.some(
     (route) => path === route || path.startsWith(`${route}/`)
   );
-  if (needsAuth && path !== '/login') window.location.href = '/login';
+  if (needsAuth && path !== '/login') window.location.href = loginUrl();
 }
 
 api.interceptors.response.use(

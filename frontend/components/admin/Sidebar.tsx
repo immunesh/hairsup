@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { ExternalLink, Menu, X } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
 
 export default function Sidebar() {
@@ -106,6 +106,13 @@ export default function Sidebar() {
               );
             })}
           </nav>
+
+          <Link
+            href="/"
+            className="mt-6 flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 text-slate-300 hover:bg-white/5 hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-mint"
+          >
+            <ExternalLink className="w-4 h-4" aria-hidden /> View website
+          </Link>
         </div>
       </aside>
     </>

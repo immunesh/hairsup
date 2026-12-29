@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { User, Package, Heart, MapPin, Lock, Bell, LogOut, Camera, Check, Loader2, Plus, Trash2 } from 'lucide-react';
 import { useAuthStore, useUIStore, useAuthHydrated } from '@/lib/store';
 import { userApi } from '@/lib/api';
+import { loginUrl, signOut } from '@/lib/session';
 import { Address } from '@/types';
 import { getInitials } from '@/lib/utils';
 import { ordersApi } from '@/lib/api';
@@ -22,7 +23,7 @@ const SIDEBAR_ITEMS = [
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, isAuthenticated, updateUser, clearAuth } = useAuthStore();
+  const { user, isAuthenticated, updateUser } = useAuthStore();
   const hydrated = useAuthHydrated();
   const { showToast } = useUIStore();
   const [activeTab, setActiveTab] = useState('profile');
@@ -64,7 +65,7 @@ const [addressForm, setAddressForm] =
 
   useEffect(() => {
     if (!hydrated) return;
-    if (!isAuthenticated) { router.push('/login'); return; }
+    if (!isAuthenticated) { router.push(loginUrl('/profile')); return; }
 if (user)
   setForm({
     firstName: user.firstName,
@@ -168,10 +169,7 @@ const handleSaveProfile = async () => {
   };
 
   const handleLogout = () => {
-    clearAuth();
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
-    router.push('/');
+    signOut();
   };
 
   if (!isAuthenticated || !user) return null;
