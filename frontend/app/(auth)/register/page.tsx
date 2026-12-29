@@ -65,6 +65,8 @@ export default function RegisterPage() {
       setAuth(user, accessToken, refreshToken);
       localStorage.setItem('accessToken', accessToken);
       localStorage.setItem('refreshToken', refreshToken);
+      localStorage.setItem('role', user.role);
+      localStorage.setItem('userId', user.id);
       showToast(`Welcome to Glamour Hair Studios, ${user.firstName}!`);
       router.push('/');
     } catch (err: unknown) {

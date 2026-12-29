@@ -1,18 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ExternalLink } from "lucide-react";
+import { signOut } from "@/lib/session";
 
 export default function AdminHeader() {
-  const router = useRouter();
-
-  const handleLogout = () => {
-    localStorage.removeItem("adminToken");
-    localStorage.removeItem("admin");
-    localStorage.removeItem("token");
-
-    router.replace("/admin/login");
-  };
-
   return (
     <header
       className="
@@ -63,10 +55,19 @@ export default function AdminHeader() {
 
       {/* Right */}
       <div className="flex items-center gap-2 sm:gap-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 text-sm font-medium rounded-2xl bg-white/5 border border-white/10 text-white transition hover:bg-white/10 whitespace-nowrap"
+        >
+          <ExternalLink className="w-4 h-4" aria-hidden />
+          <span className="hidden sm:inline">View website</span>
+          <span className="sm:hidden">Website</span>
+        </Link>
+
         {/* Profile Card */}
         <div
           className="
-          flex
+          hidden sm:flex
           items-center
           gap-2 sm:gap-3
 
@@ -119,7 +120,7 @@ export default function AdminHeader() {
 
         {/* Logout Button */}
         <button
-          onClick={handleLogout}
+          onClick={signOut}
           className="
           px-3 sm:px-5
           py-2 sm:py-2.5

@@ -15,6 +15,11 @@ const RAW_API_URL =
 
 export const API_URL = RAW_API_URL || 'http://localhost:5000/api';
 
+// The shop is a preview for now: visitors can fill a cart and enter an address,
+// but no order is taken. To start selling, set NEXT_PUBLIC_ORDERS_OPEN=true on
+// the website (then rebuild) and ORDERS_OPEN=true on the backend.
+export const ORDERS_OPEN = process.env.NEXT_PUBLIC_ORDERS_OPEN?.trim() === 'true';
+
 // The same host without the trailing /api, for files the backend serves
 // directly rather than through the API — currently /uploads/<image>.
 export const API_ORIGIN = API_URL.replace(/\/api$/, '');

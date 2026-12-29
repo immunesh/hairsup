@@ -1,4 +1,5 @@
 import { API_URL } from './config';
+import { loginUrl } from './session';
 
 /**
  * fetch() for admin pages, sent as the signed-in admin.
@@ -21,7 +22,7 @@ export async function adminFetch(url: string, init: RequestInit = {}): Promise<R
 
   if (await refreshTokens()) return send();
 
-  window.location.href = '/admin/login';
+  window.location.href = loginUrl();
   return res;
 }
 

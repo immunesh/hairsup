@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Heart, ShoppingBag, Star, Zap } from 'lucide-react';
 import { Product } from '@/types';
 import { formatPrice, getDiscountPercent } from '@/lib/utils';
@@ -10,6 +11,7 @@ import { useCartStore, useWishlistStore, useAuthStore, useUIStore } from '@/lib/
 import { cartApi, wishlistApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { API_ORIGIN } from '@/lib/config';
+import { loginUrl } from '@/lib/session';
 
 interface ProductCardProps {
   product: Product;
@@ -28,6 +30,7 @@ function shortName(name = '') {
 }
 
 export default function ProductCard({ product, className, compact = false }: ProductCardProps) {
+  const router = useRouter();
   const [isHovered, setIsHovered] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
   const { isAuthenticated } = useAuthStore();
@@ -59,7 +62,7 @@ const hoverUrl = hoverImage?.url
  const handleAddToCart = async (e: React.MouseEvent) => {
   e.preventDefault();
   e.stopPropagation();
-    if (!isAuthenticated) { showToast('Please sign in to add to cart', 'error'); return; }
+    if (!isAuthenticated) { router.push(loginUrl()); return; }
     setAddingToCart(true);
    try {
 

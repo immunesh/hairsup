@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -36,6 +36,7 @@ import { cartApi, wishlistApi, productsApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { reviewsApi } from "@/lib/api";
 import { API_URL } from "@/lib/config";
+import { loginUrl } from "@/lib/session";
 const PRODUCT_TABS = ["Description", "Care Guide", "Reviews", "FAQ"];
 
 export default function ProductDetailPage() {
@@ -56,6 +57,7 @@ export default function ProductDetailPage() {
   const [reviewText, setReviewText] = useState("");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reviews, setReviews] = useState<any[]>([]);
+  const router = useRouter();
   const { isAuthenticated } = useAuthStore();
   const { addItem: addToCart } = useCartStore();
   const {
@@ -169,7 +171,7 @@ export default function ProductDetailPage() {
 
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
-      showToast("Please sign in to add to cart", "error");
+      router.push(loginUrl());
       return;
     }
     setAddingToCart(true);

@@ -8,6 +8,7 @@ import {
   Phone, MapPin, LogOut, Package, LayoutDashboard,
 } from 'lucide-react';
 import { useAuthStore, useCartStore, useWishlistStore, useUIStore } from '@/lib/store';
+import { signOut } from '@/lib/session';
 import { cn } from '@/lib/utils';
 import NotificationBell from '@/components/ui/NotificationBell';
 import Logo from '@/components/brand/Logo';
@@ -46,7 +47,7 @@ const iconBtn =
 
 export default function Navbar() {
   const router = useRouter();
-  const { user, isAuthenticated, clearAuth } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
   const cartStore = useCartStore();
   const { items: wishlistItems } = useWishlistStore();
   const { isSearchOpen, toggleSearch, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu } = useUIStore();
@@ -101,11 +102,8 @@ export default function Navbar() {
   };
 
   const handleLogout = () => {
-    clearAuth();
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
     setUserMenuOpen(false);
-    router.push('/');
+    signOut();
   };
 
   const itemCount = cartStore.itemCount();

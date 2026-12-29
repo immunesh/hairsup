@@ -8,6 +8,7 @@ import Logo from '@/components/brand/Logo';
 import { GoogleLogin, CredentialResponse } from '@react-oauth/google';
 import { useAuthStore, useUIStore } from '@/lib/store';
 import { authApi } from '@/lib/api';
+import { afterLoginPath } from '@/lib/session';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -40,7 +41,7 @@ export default function LoginPage() {
       localStorage.setItem('role', user.role);
       localStorage.setItem('userId', user.id);
       showToast(`Welcome back, ${user.firstName}!`);
-      router.push(user.role === 'ADMIN' ? '/admin' : '/');
+      router.push(afterLoginPath());
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       showToast(error?.response?.data?.message || 'Invalid credentials', 'error');
@@ -61,7 +62,7 @@ export default function LoginPage() {
       localStorage.setItem('role', user.role);
       localStorage.setItem('userId', user.id);
       showToast(`Welcome back, ${user.firstName}!`);
-      router.push(user.role === 'ADMIN' ? '/admin' : '/');
+      router.push(afterLoginPath());
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       showToast(error?.response?.data?.message || 'Google sign-in failed', 'error');

@@ -5,6 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 
 import Sidebar from "@/components/admin/Sidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
+import { loginUrl } from "@/lib/session";
 import Toast from "@/components/ui/Toast";
 
 export default function AdminLayout({
@@ -27,8 +28,13 @@ export default function AdminLayout({
 
     const role = localStorage.getItem("role");
 
-    if (!token || role !== "ADMIN") {
-      router.replace("/admin/login");
+    if (!token) {
+      router.replace(loginUrl(pathname));
+      return;
+    }
+
+    if (role !== "ADMIN") {
+      router.replace("/");
       return;
     }
 

@@ -7,6 +7,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, Gift, Tag, ArrowLeft, Check } from 'lucide-react';
+import { ORDERS_OPEN } from '@/lib/config';
 import { useCartStore, useAuthStore } from '@/lib/store';
 import {
   cartApi,
@@ -112,7 +113,7 @@ export default function CartPage() {
         <ShoppingBag className="w-16 h-16 text-gray-300 mx-auto mb-4" />
         <h2 className="text-2xl font-display font-bold mb-3">Please Sign In</h2>
         <p className="text-gray-500 mb-6">Sign in to view your cart and checkout</p>
-        <Link href="/login" className="btn-primary">Sign In</Link>
+        <Link href="/login?next=/cart" className="btn-primary">Sign In</Link>
       </div>
     );
   }
@@ -306,7 +307,7 @@ export default function CartPage() {
               <Link href="/checkout" className="btn-primary w-full flex items-center justify-center gap-2 mt-2 py-3.5">
                 Proceed to Checkout <ArrowRight className="w-4 h-4" />
               </Link>
-              <p className="text-xs text-gray-500 text-center">Secure checkout powered by Razorpay</p>
+              {ORDERS_OPEN && <p className="text-xs text-gray-500 text-center">Secure checkout powered by Razorpay</p>}
             </div>
 
             {/* Assurance */}
