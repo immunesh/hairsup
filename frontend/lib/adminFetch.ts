@@ -1,5 +1,4 @@
-import { API_URL } from './config';
-import { loginUrl } from './session';
+import { loginUrl, refreshSession } from './session';
 
 /**
  * fetch() for admin pages, sent as the signed-in admin.
@@ -20,27 +19,8 @@ export async function adminFetch(url: string, init: RequestInit = {}): Promise<R
   const res = await send();
   if (res.status !== 401) return res;
 
-  if (await refreshTokens()) return send();
+  if (await refreshSession()) return send();
 
   window.location.href = loginUrl();
   return res;
-}
-
-async function refreshTokens(): Promise<boolean> {
-  const refreshToken = localStorage.getItem('refreshToken');
-  if (!refreshToken) return false;
-  try {
-    const res = await fetch(`${API_URL}/auth/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
-    });
-    if (!res.ok) return false;
-    const { data } = await res.json();
-    localStorage.setItem('accessToken', data.accessToken);
-    localStorage.setItem('refreshToken', data.refreshToken);
-    return true;
-  } catch {
-    return false;
-  }
 }
