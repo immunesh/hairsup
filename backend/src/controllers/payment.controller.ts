@@ -4,6 +4,7 @@ import { prisma } from '../db/prisma';
 import { AppError } from '../middleware/error.middleware';
 import { notifyOrderStatus } from '../utils/notifications';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { confirmPaidOrder } from '../utils/stock';
 
 export const verifyPayment = async (req: AuthRequest, res: Response): Promise<void> => {
   const { razorpay_payment_id, razorpay_order_id, razorpay_signature } = req.body;
@@ -44,29 +45,11 @@ export const verifyPayment = async (req: AuthRequest, res: Response): Promise<vo
     return;
   }
 
-  // 3. Update database record in a transaction
-  await prisma.$transaction([
-    prisma.order.update({
-      where: { id: order.id },
-      data: {
-        paymentStatus: 'PAID',
-        status: 'CONFIRMED',
-        paymentId: razorpay_payment_id,
-        tracking: {
-          create: {
-            status: 'CONFIRMED',
-            message: 'Payment verified. Order confirmed.'
-          }
-        }
-      }
-    }),
-    prisma.cartItem.deleteMany({
-      where: { userId: order.userId }
-    })
-  ]);
+  // 3. Mark it paid and take the stock, once
+  const confirmed = await confirmPaidOrder(order, razorpay_payment_id, 'Payment verified. Order confirmed.');
 
   // 4. Send Confirmation Notification
-  if (order.user) {
+  if (confirmed && order.user) {
     notifyOrderStatus(order.user, order.address, order, 'CONFIRMED');
   }
 
@@ -114,27 +97,9 @@ export const handleWebhook = async (req: Request, res: Response): Promise<void> 
     });
 
     if (order && order.paymentStatus !== 'PAID') {
-      await prisma.$transaction([
-        prisma.order.update({
-          where: { id: order.id },
-          data: {
-            paymentStatus: 'PAID',
-            status: 'CONFIRMED',
-            paymentId: rpPaymentId,
-            tracking: {
-              create: {
-                status: 'CONFIRMED',
-                message: 'Payment received via webhook. Order confirmed.'
-              }
-            }
-          }
-        }),
-        prisma.cartItem.deleteMany({
-          where: { userId: order.userId }
-        })
-      ]);
+      const confirmed = await confirmPaidOrder(order, rpPaymentId, 'Payment received via webhook. Order confirmed.');
 
-      if (order.user) {
+      if (confirmed && order.user) {
         notifyOrderStatus(order.user, order.address, order, 'CONFIRMED');
       }
     }

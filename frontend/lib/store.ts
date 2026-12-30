@@ -81,7 +81,8 @@ export const useCartStore = create<CartState>()((set, get) => ({
       if (existing) {
         return {
           items: state.items.map((i) =>
-            i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i
+            // The server already sends the new total, not just what was added.
+            i.id === item.id ? { ...i, quantity: item.quantity } : i
           ),
           couponCode: '',
           discount: 0,

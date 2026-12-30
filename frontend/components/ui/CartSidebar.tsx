@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { X, ShoppingBag, Trash2, Plus, Minus, ArrowRight, Gift, Tag } from 'lucide-react';
-import { useCartStore, useAuthStore } from '@/lib/store';
+import { useCartStore, useAuthStore, useUIStore } from '@/lib/store';
 import { cartApi, couponApi } from '@/lib/api';
 import { formatPrice } from '@/lib/utils';
 
@@ -71,7 +71,9 @@ export default function CartSidebar() {
         await cartApi.update(id, newQty);
         updateItem(id, newQty);
       }
-    } catch { }
+    } catch (err: any) {
+      useUIStore.getState().showToast(err?.response?.data?.message || 'Could not change the quantity', 'error');
+    }
   };
 
   const handleApplyCoupon = async () => {

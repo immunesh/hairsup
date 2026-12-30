@@ -180,8 +180,8 @@ export default function ProductDetailPage() {
       addToCart(data.data);
       useCartStore.getState().toggleCart();
       showToast(`${product.name} added to bag!`);
-    } catch {
-      showToast("Failed to add to cart", "error");
+    } catch (error: any) {
+      showToast(error?.response?.data?.message || "Failed to add to cart", "error");
     } finally {
       setAddingToCart(false);
     }
@@ -467,12 +467,12 @@ export default function ProductDetailPage() {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                disabled={addingToCart || product.stock === 0}
+                disabled={addingToCart || product.stock <= 0}
                 aria-busy={addingToCart}
                 className="flex-1 min-w-[12rem] btn-primary min-h-[48px] inline-flex items-center justify-center gap-2"
               >
                 <ShoppingBag className="w-5 h-5" aria-hidden />
-                {product.stock === 0 ? "Out of stock" : addingToCart ? "Adding…" : "Add to bag"}
+                {product.stock <= 0 ? "Out of stock" : addingToCart ? "Adding…" : "Add to bag"}
               </button>
               <button
                 type="button"

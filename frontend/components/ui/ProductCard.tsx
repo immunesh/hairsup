@@ -145,7 +145,7 @@ const handleWishlist = async (e: React.MouseEvent) => {
             <button
               type="button"
               onClick={handleAddToCart}
-              disabled={addingToCart || product.stock === 0}
+              disabled={addingToCart || product.stock <= 0}
               aria-busy={addingToCart}
               className={cn(
                 'flex-1 min-w-0 min-h-[44px] whitespace-nowrap bg-surface/95 text-ink font-semibold rounded-full flex items-center justify-center gap-1.5 shadow-sm',
@@ -153,7 +153,7 @@ const handleWishlist = async (e: React.MouseEvent) => {
                 compact ? 'text-[12px] px-2' : 'text-[13px] px-3'
               )}
             >
-              {product.stock === 0 ? 'Out of stock' : (
+              {product.stock <= 0 ? 'Out of stock' : (
                 <><ShoppingBag className={cn('hidden sm:block', compact ? 'w-3.5 h-3.5' : 'w-4 h-4')} aria-hidden /> {addingToCart ? 'Adding…' : 'Add to bag'}</>
               )}
             </button>

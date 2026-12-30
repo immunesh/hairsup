@@ -6,6 +6,7 @@ import { AppError } from "../middleware/error.middleware";
 /* ===========================
    USER CART
 =========================== */
+import { assertInStock, parseQuantity } from "../utils/shop-rules";
 
 export const getCart = async (
   req: AuthRequest,
@@ -37,7 +38,8 @@ export const addToCart = async (
   req: AuthRequest,
   res: Response
 ): Promise<void> => {
-  const { productId, quantity = 1, variant } = req.body;
+  const { productId, variant } = req.body;
+  const quantity = parseQuantity(req.body.quantity ?? 1);
 
   const product = await prisma.product.findUnique({
     where: { id: productId },
@@ -45,10 +47,6 @@ export const addToCart = async (
 
   if (!product) {
     throw new AppError("Product not found", 404);
-  }
-
-  if (product.stock < quantity) {
-    throw new AppError("Insufficient stock", 400);
   }
 
   const existing = await prisma.cartItem.findUnique({
@@ -59,6 +57,9 @@ export const addToCart = async (
       },
     },
   });
+
+  // The pieces already in the bag count too.
+  assertInStock(product, (existing?.quantity ?? 0) + quantity);
 
   const variantStr = variant
     ? JSON.stringify(variant)
@@ -139,6 +140,16 @@ export const updateCartItem = async (
 
     return;
   }
+
+  parseQuantity(quantity);
+
+  const item = await prisma.cartItem.findFirst({
+    where: { id, userId: req.user!.userId },
+    include: { product: true },
+  });
+  if (!item) throw new AppError("Item not found in your bag", 404);
+  // Taking pieces out is always fine, even while the bag still holds too many.
+  if (quantity > item.quantity) assertInStock(item.product, quantity);
 
   const updated = await prisma.cartItem.update({
     where: {

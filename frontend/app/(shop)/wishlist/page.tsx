@@ -48,7 +48,7 @@ export default function WishlistPage() {
       await wishlistApi.remove(productId);
       removeItem(productId);
       showToast('Moved to cart!');
-    } catch { showToast('Failed to move to cart', 'error'); }
+    } catch (error: any) { showToast(error?.response?.data?.message || 'Failed to move to cart', 'error'); }
   };
   const handleMoveAllToCart = async () => {
   try {

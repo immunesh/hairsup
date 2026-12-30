@@ -8,7 +8,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ShoppingBag, Trash2, Plus, Minus, ArrowRight, Gift, Tag, ArrowLeft, Check } from 'lucide-react';
 import { ORDERS_OPEN } from '@/lib/config';
-import { useCartStore, useAuthStore } from '@/lib/store';
+import { useCartStore, useAuthStore, useUIStore } from '@/lib/store';
 import {
   cartApi,
   couponApi
@@ -45,7 +45,9 @@ export default function CartPage() {
     try {
       if (newQty <= 0) { await cartApi.remove(id); removeItem(id); }
       else { await cartApi.update(id, newQty); updateItem(id, newQty); }
-    } catch { }
+    } catch (err: any) {
+      useUIStore.getState().showToast(err?.response?.data?.message || 'Could not change the quantity', 'error');
+    }
   };
   const calculatedTotal = items.reduce((sum, item) => {
     const price =

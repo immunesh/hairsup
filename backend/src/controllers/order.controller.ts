@@ -1,9 +1,12 @@
 import { Response } from 'express';
+import { Order, OrderItem, Prisma } from '@prisma/client';
 import { prisma } from '../db/prisma';
 import { AuthRequest } from '../middleware/auth.middleware';
 import { AppError } from '../middleware/error.middleware';
 import { notifyOrderStatus } from '../utils/notifications';
 import { razorpay } from '../utils/razorpay';
+import { assertInStock, couponDiscount, parseQuantity } from '../utils/shop-rules';
+import { hasTakenStock, returnStock, takeStock } from '../utils/stock';
 
 const generateOrderNumber = (): string => {
   const timestamp = Date.now().toString(36).toUpperCase();
@@ -29,6 +32,26 @@ const STATUS_MESSAGES: Record<string, string> = {
   OUT_FOR_DELIVERY: 'Order is out for delivery.',
   DELIVERED: 'Order delivered successfully.',
   CANCELLED: 'Order cancelled by admin.',
+};
+
+/**
+ * Moves an order on from the status it was read with, once. Two people doing it
+ * at the same moment cannot both succeed, so cancelled stock comes back once.
+ * A parcel already on its way is counted back in by hand when it returns.
+ */
+const leaveStatus = async (
+  tx: Prisma.TransactionClient,
+  order: Order & { items: OrderItem[] },
+  status: string
+): Promise<void> => {
+  const { count } = await tx.order.updateMany({
+    where: { id: order.id, status: order.status, paymentStatus: order.paymentStatus },
+    data: { status },
+  });
+  if (!count) throw new AppError('This order has just changed. Please reload and try again.', 409);
+  if (status === 'CANCELLED' && ['PENDING', 'CONFIRMED', 'PROCESSING'].includes(order.status) && hasTakenStock(order)) {
+    await returnStock(tx, order.items);
+  }
 };
 
 const validateShipmentPayload = (body: Record<string, unknown>) => {
@@ -71,6 +94,8 @@ export const createOrder = async (req: AuthRequest, res: Response): Promise<void
 
   let subtotal = 0;
   const orderItems = cartItems.map((item) => {
+    parseQuantity(item.quantity);
+    assertInStock(item.product, item.quantity);
     const price = item.product.salePrice || item.product.basePrice;
     subtotal += price * item.quantity;
     return {
@@ -85,15 +110,12 @@ export const createOrder = async (req: AuthRequest, res: Response): Promise<void
 
   let discount = 0;
   if (couponCode) {
-    const coupon = await prisma.coupon.findFirst({ where: { code: couponCode, isActive: true } });
-    if (coupon) {
-      if (coupon.type === 'PERCENTAGE') {
-        discount = (subtotal * coupon.value) / 100;
-        if (coupon.maxDiscount) discount = Math.min(discount, coupon.maxDiscount);
-      } else {
-        discount = coupon.value;
-      }
-    }
+    const coupon = await prisma.coupon.findFirst({
+      where: { code: String(couponCode).toUpperCase(), isActive: true },
+    });
+    // Say so instead of quietly charging more than the page showed.
+    if (!coupon) throw new AppError('This coupon is no longer valid. Please remove it and try again.', 400);
+    discount = couponDiscount(coupon, subtotal);
   }
 
   const shipping = 0;
@@ -102,23 +124,34 @@ export const createOrder = async (req: AuthRequest, res: Response): Promise<void
 
   const isOnlinePayment = paymentMethod && paymentMethod.toUpperCase() !== 'COD';
 
-  const order = await prisma.order.create({
-    data: {
-      orderNumber: generateOrderNumber(),
-      userId: req.user!.userId,
-      addressId,
-      paymentMethod,
-      subtotal,
-      discount,
-      shipping,
-      tax,
-      total,
-      couponCode,
-      notes,
-      items: { create: orderItems },
-      tracking: { create: { status: 'PENDING', message: isOnlinePayment ? 'Awaiting online payment.' : 'Order placed successfully.' } },
-    },
-    include: { items: true, address: true, tracking: true },
+  const order = await prisma.$transaction(async (tx) => {
+    if (!isOnlinePayment) {
+      // Cash on delivery: the order, its stock and the bag change together or
+      // not at all. A second click finds the bag already emptied.
+      const { count } = await tx.cartItem.deleteMany({ where: { id: { in: cartItems.map((item) => item.id) } } });
+      if (count !== cartItems.length) {
+        throw new AppError('Your bag has changed. Please check it and try again.', 409);
+      }
+      await takeStock(tx, orderItems);
+    }
+    return tx.order.create({
+      data: {
+        orderNumber: generateOrderNumber(),
+        userId: req.user!.userId,
+        addressId,
+        paymentMethod,
+        subtotal,
+        discount,
+        shipping,
+        tax,
+        total,
+        couponCode,
+        notes,
+        items: { create: orderItems },
+        tracking: { create: { status: 'PENDING', message: isOnlinePayment ? 'Awaiting online payment.' : 'Order placed successfully.' } },
+      },
+      include: { items: true, address: true, tracking: true },
+    });
   });
 
   if (isOnlinePayment) {
@@ -154,9 +187,6 @@ export const createOrder = async (req: AuthRequest, res: Response): Promise<void
       throw new AppError('Failed to initialize payment gateway. Please try again.', 500);
     }
   }
-
-  // COD Flow: delete cart items immediately
-  await prisma.cartItem.deleteMany({ where: { userId: req.user!.userId } });
 
   const user = await prisma.user.findUnique({
     where: { id: req.user!.userId },
@@ -204,22 +234,24 @@ export const getOrderById = async (req: AuthRequest, res: Response): Promise<voi
 
 export const cancelOrder = async (req: AuthRequest, res: Response): Promise<void> => {
   const { id } = req.params;
-  const order = await prisma.order.findFirst({ where: { id, userId: req.user!.userId } });
+  const order = await prisma.order.findFirst({ where: { id, userId: req.user!.userId }, include: { items: true } });
   if (!order) throw new AppError('Order not found', 404);
   if (!['PENDING', 'CONFIRMED'].includes(order.status)) {
     throw new AppError('Order cannot be cancelled at this stage', 400);
   }
-  const updated = await prisma.order.update({
-    where: { id },
-    data: {
-      status: 'CANCELLED',
-      tracking: { create: { status: 'CANCELLED', message: 'Order cancelled by customer.' } },
-    },
-    include: {
-      items: true,
-      address: true,
-      user: { select: { id: true, email: true, firstName: true, emailNotifications: true } },
-    },
+  const updated = await prisma.$transaction(async (tx) => {
+    await leaveStatus(tx, order, 'CANCELLED');
+    return tx.order.update({
+      where: { id },
+      data: {
+        tracking: { create: { status: 'CANCELLED', message: 'Order cancelled by customer.' } },
+      },
+      include: {
+        items: true,
+        address: true,
+        user: { select: { id: true, email: true, firstName: true, emailNotifications: true } },
+      },
+    });
   });
   notifyOrderStatus(updated.user, updated.address, updated, 'CANCELLED');
   res.json({ success: true, message: 'Order cancelled successfully' });
@@ -295,7 +327,7 @@ try {
 const { id } = req.params;
 const { status } = req.body;
 
-const existing = await prisma.order.findUnique({ where: { id } });
+const existing = await prisma.order.findUnique({ where: { id }, include: { items: true } });
 if (!existing) throw new AppError('Order not found', 404);
 
 if (status === existing.status) {
@@ -312,24 +344,26 @@ if (!allowedNext.includes(status)) {
   throw new AppError(`Cannot change status from ${existing.status} to ${status}`, 400);
 }
 
-const order = await prisma.order.update({
-  where: { id },
-  data: {
-    status,
-    deliveredAt: status === 'DELIVERED' ? new Date() : existing.deliveredAt,
-    tracking: {
-      create: {
-        status,
-        message: STATUS_MESSAGES[status] || `Order status updated to ${status}`,
+const order = await prisma.$transaction(async (tx) => {
+  await leaveStatus(tx, existing, status);
+  return tx.order.update({
+    where: { id },
+    data: {
+      deliveredAt: status === 'DELIVERED' ? new Date() : existing.deliveredAt,
+      tracking: {
+        create: {
+          status,
+          message: STATUS_MESSAGES[status] || `Order status updated to ${status}`,
+        },
       },
     },
-  },
-  include: {
-    items: true,
-    address: true,
-    tracking: { orderBy: { createdAt: 'desc' } },
-    user: { select: { id: true, email: true, firstName: true, emailNotifications: true } },
-  },
+    include: {
+      items: true,
+      address: true,
+      tracking: { orderBy: { createdAt: 'desc' } },
+      user: { select: { id: true, email: true, firstName: true, emailNotifications: true } },
+    },
+  });
 });
 
 notifyOrderStatus(order.user, order.address, order, status);

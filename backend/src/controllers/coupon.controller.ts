@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "../db/prisma";
+import { couponDiscount } from "../utils/shop-rules";
 
 export const getAllCoupons = async (
   req: Request,
@@ -106,44 +107,7 @@ export const applyCoupon = async (
     return;
   }
 
-  if (
-    coupon.expiresAt &&
-    coupon.expiresAt < new Date()
-  ) {
-    res.status(400).json({
-      success: false,
-      message: "Coupon expired",
-    });
-    return;
-  }
-
-  if (
-    coupon.minOrder &&
-    subtotal < coupon.minOrder
-  ) {
-    res.status(400).json({
-      success: false,
-      message: `Minimum order ₹${coupon.minOrder}`,
-    });
-    return;
-  }
-
-  let discount = 0;
-
-  if (coupon.type === "PERCENTAGE") {
-    discount =
-      (subtotal * coupon.value) / 100;
-
-    if (
-      coupon.maxDiscount &&
-      discount > coupon.maxDiscount
-    ) {
-      discount =
-        coupon.maxDiscount;
-    }
-  } else {
-    discount = coupon.value;
-  }
+  const discount = couponDiscount(coupon, Number(subtotal) || 0);
 
   res.json({
     success: true,

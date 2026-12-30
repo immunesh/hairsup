@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "../db/prisma";
+import { parseProductNumbers } from "../utils/shop-rules";
 import { AppError } from "../middleware/error.middleware";
 
 /**
@@ -374,6 +375,8 @@ export const createProduct = async (
   req: Request,
   res: Response
 ): Promise<void> => {
+  const { basePrice, salePrice, stock } = parseProductNumbers(req.body);
+
   try {
 const {
   name,
@@ -382,9 +385,6 @@ const {
   description,
   categoryId,
   gender,
-  basePrice,
-  salePrice,
-  stock,
   sku,
   brand,
   tags,
@@ -439,15 +439,9 @@ isNewArrival,
 
   categoryId,
   gender,
-          basePrice: Number(
-            basePrice
-          ),
-          salePrice: salePrice
-            ? Number(
-                salePrice
-              )
-            : null,
-          stock: Number(stock),
+          basePrice,
+          salePrice,
+          stock,
           sku,
           brand:
             brand || "Glamour Hair Studios",
@@ -516,6 +510,8 @@ export const updateProduct = async (
   res: Response
 ): Promise<void> => {
   const { id } = req.params;
+  // Checked before anything below is deleted.
+  const { basePrice, salePrice, stock } = parseProductNumbers(req.body);
 
 const {
   name,
@@ -524,9 +520,6 @@ const {
   description,
   categoryId,
   gender,
-  basePrice,
-  salePrice,
-  stock,
   sku,
   brand,
   tags,
@@ -603,11 +596,9 @@ rating: Number(rating || 0),
 isFeatured,
 isBestSeller,
 isNewArrival,
-      basePrice: Number(basePrice),
-      salePrice: salePrice
-        ? Number(salePrice)
-        : null,
-      stock: Number(stock),
+      basePrice,
+      salePrice,
+      stock,
       sku,
       brand,
 
